@@ -2,4 +2,4 @@
 # bootstraps the toolchain on machines where Node and pnpm are not installed.
 [tools]
 node = "26.13.1"
-pnpm = "12.21.0"
+pnpm = "12.25.1"
