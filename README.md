@@ -206,6 +206,12 @@ tag, it finds:
   `v-uno-style="{ mt: ..., px: { sm: ..., md: ... } }"`, quoted keys and
   shorthand `{ mt }` included.
 
+A camelCase name stands for its kebab-case prefix, as with `:style`:
+`{ objectPosition }` and `v-uno-style:minW` set `object-position` and `min-w`,
+the same as `{ 'object-position': ... }`. The directive, the preset, the ESLint
+rule and the DevTools tab all read it that way, and so do camelCase names in
+`properties` and `blockedProperties`.
+
 A directive registered as `unoStyle` is found as `v-unoStyle` and as
 `v-uno-style`, the two spellings Vue resolves. HTML comments and escaped code
 samples (`&lt;p v-uno-style:mb="..."&gt;`) do not count. A tag written out in

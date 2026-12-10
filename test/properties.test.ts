@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { blockedPropertyMessage, defaultProperties, findBlocked, formatValue, isKnownProperty, resolveProperties } from '../src/core/properties'
+import { blockedPropertyMessage, defaultProperties, findBlocked, formatValue, isKnownProperty, resolveProperties, toPropertyName } from '../src/core/properties'
 
 describe('resolveProperties', () => {
   it('keeps the configured order and collects formats', () => {
@@ -95,6 +95,21 @@ describe('resolveProperties', () => {
 
   it('rejects a duplicate name, whichever form repeats it', () => {
     expect(() => resolveProperties(['c', { name: 'c' }])).toThrow('"c" is configured more than once')
+  })
+
+  it('reads a camelCase name as its kebab-case prefix', () => {
+    const resolved = resolveProperties(['objectPosition'], { blockedProperties: ['maxW'] })
+
+    expect(resolved.names).toEqual(['object-position'])
+    expect(resolved.blocked).toEqual([{ name: 'max-w' }])
+    expect(isKnownProperty(resolved, 'objectPosition')).toBe(true)
+    expect(isKnownProperty(resolved, 'object-position')).toBe(true)
+    expect(findBlocked(resolved, 'maxW')).toEqual({ name: 'max-w' })
+    expect(() => resolveProperties(['object-position', 'objectPosition'])).toThrow('"object-position" is configured more than once')
+  })
+
+  it.each([['objectPosition', 'object-position'], ['minW', 'min-w'], ['gap-x', 'gap-x'], ['c', 'c']])('names %j as %j', (name, prefix) => {
+    expect(toPropertyName(name)).toBe(prefix)
   })
 
   it('rejects an unknown format', () => {

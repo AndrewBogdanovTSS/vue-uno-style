@@ -25,6 +25,11 @@ describe('inspectValue', () => {
     expect(inspectValue({ blur: '4px' }, undefined, breakpoints)).toEqual([])
   })
 
+  it('reads a camelCase key as its kebab-case prefix', () => {
+    expect(inspectValue({ objectPosition: 'top' }, undefined, breakpoints, resolveProperties(['object-position']))).toEqual([])
+    expect(kinds({ minW: '0' })).toEqual([])
+  })
+
   it('reports a blocked property with its message, and not as unknown', () => {
     const blocking = resolveProperties(['c'], { blockedProperties: [{ name: 'mt', message: 'Use gap.' }] })
 

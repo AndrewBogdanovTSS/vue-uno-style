@@ -46,6 +46,25 @@ describe('getStyle', () => {
     )
   })
 
+  it('reads a camelCase key or argument as its kebab-case prefix, without a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const properties = resolveProperties(['object-position'])
+
+    expect(getStyle({ objectPosition: { sm: 'top', md: 'center' }, minW: { sm: '0' } }, breakpoints, undefined, properties)).toEqual({
+      classes: 'vs:object-position-$object-position vs:md:object-position-$object-position-md vs:min-w-$min-w',
+      style: { '--object-position': 'top', '--object-position-md': 'center', '--min-w': '0' }
+    })
+    expect(getStyle({ sm: 'top' }, breakpoints, 'objectPosition', properties).classes).toBe('vs:object-position-$object-position')
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('lets the later spelling win when both name one property', () => {
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': { sm: '2px' } }, breakpoints)).toEqual({
+      classes: 'vs:min-w-$min-w',
+      style: { '--min-w': '2px' }
+    })
+  })
+
   it('warns about a blocked property with its message, instead of the unknown-property warning', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const properties = resolveProperties(['c'], { blockedProperties: [{ name: 'opacity', message: 'Use op instead.' }] })

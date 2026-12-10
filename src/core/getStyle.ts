@@ -1,7 +1,7 @@
 import type { ResolvedBreakpoints } from './breakpoints'
 import type { ResolvedProperties } from './properties'
 import { getStyleProps, isEmptyValue } from './getStyleProps'
-import { blockedPropertyMessage, builtInFormats, findBlocked, isKnownProperty } from './properties'
+import { blockedPropertyMessage, builtInFormats, findBlocked, isKnownProperty, toPropertyName } from './properties'
 
 export type StyleValue = number | string
 /** `false` and `undefined` leave a breakpoint unset, so `condition && value` type-checks. */
@@ -25,6 +25,9 @@ const isDevelopment = () => typeof process === 'undefined' || process.env.NODE_E
  * Pass the resolved `properties` to apply their value formats and to warn, during development,
  * about a property that is not known - its classes would never be safelisted. Without them,
  * only the built-in formats apply.
+ *
+ * A camelCase key or argument names its kebab-case prefix: `objectPosition` sets `object-position`.
+ * When both spellings are given, the later one wins.
  */
 export const getStyle = (
   config: Responsive | ResponsiveStyles,
@@ -32,9 +35,16 @@ export const getStyle = (
   arg?: string,
   properties?: ResolvedProperties
 ): StyleResult => {
-  const styleConfig = (arg ? { [arg]: config } : config) as Record<string, Responsive | undefined>
+  const given = (arg ? { [arg]: config } : config) as Record<string, Responsive | undefined>
+  const styleConfig = new Map<string, Responsive | undefined>()
+  Object.entries(given).forEach(([prop, value]) => {
+    const name = toPropertyName(prop)
+    // Re-inserted, so a later spelling of the same property also takes the later position
+    styleConfig.delete(name)
+    styleConfig.set(name, value)
+  })
 
-  const result = Object.entries(styleConfig).reduce<{
+  const result = [...styleConfig].reduce<{
     classes: string[]
     style: Record<string, StyleValue>
   }>((acc, [prop, value]) => {

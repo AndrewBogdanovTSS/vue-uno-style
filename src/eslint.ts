@@ -1,6 +1,6 @@
 import type { BlockedPropertyConfig, PropertyConfig } from './core/properties'
 import type { Linter, Rule } from 'eslint'
-import { blockedPropertyMessage, findBlocked, resolveProperties } from './core/properties'
+import { blockedPropertyMessage, findBlocked, resolveProperties, toPropertyName } from './core/properties'
 import { directiveNameForms } from './core/usage'
 
 declare const __PACKAGE_VERSION__: string
@@ -39,7 +39,11 @@ interface VueNode {
 interface VueIdentifier extends VueNode {
   type: 'VIdentifier'
   name: string
+  /** The name as written. `name` is lowercased on an HTML element, `minW` read as `minw`. */
+  rawName?: string
 }
+
+const argumentName = (argument: VueIdentifier) => argument.rawName ?? argument.name
 
 interface VueDirectiveKey {
   name?: { name?: string }
@@ -183,7 +187,7 @@ export const noMultipleVStyle: Rule.RuleModule = {
           data: { directiveName, text: blockedPropertyMessage(blocked) }
         })
       }
-      else if (configured && !configured.has(name)) {
+      else if (configured && !configured.has(toPropertyName(name))) {
         context.report({
           node: asRuleNode(node),
           messageId: 'unknownStyleProp',
@@ -204,7 +208,7 @@ export const noMultipleVStyle: Rule.RuleModule = {
         directiveAttributes.forEach((attribute) => {
           const argument = attribute.key?.argument
           if (argument?.type === 'VIdentifier') {
-            checkProperty(argument, (argument as VueIdentifier).name)
+            checkProperty(argument, argumentName(argument as VueIdentifier))
             return
           }
 
@@ -229,7 +233,7 @@ export const noMultipleVStyle: Rule.RuleModule = {
 
             if (argument.type === 'VIdentifier') {
               return [{
-                key: (argument as VueIdentifier).name,
+                key: argumentName(argument as VueIdentifier),
                 value: valueSource,
                 dynamic: false
               }]
