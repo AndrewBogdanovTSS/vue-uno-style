@@ -6,5 +6,5 @@ allowBuilds:
 # js-beautify (via @vue/test-utils) still pins glob 13 and editorconfig 3, whose
 # minimatch 10 is flagged by GHSA-g3hv-75wg-m249 and GHSA-qxr8-q827-836c.
 overrides:
-  js-beautify>glob: ^14.0.6
+  js-beautify>glob: ^15.0.0
   js-beautify>editorconfig: ^4.0.2
