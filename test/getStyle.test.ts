@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resolveBreakpoints } from '../src/core/breakpoints'
+import type { ResponsiveStyles } from '../src/core/getStyle'
 import { getStyle } from '../src/core/getStyle'
 import { resolveProperties } from '../src/core/properties'
 
@@ -63,6 +64,20 @@ describe('getStyle', () => {
       classes: 'vs:min-w-$min-w',
       style: { '--min-w': '2px' }
     })
+  })
+
+  it('keeps the other spelling when the later one sets nothing', () => {
+    const kept = { classes: 'vs:min-w-$min-w', style: { '--min-w': '1px' } }
+
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': undefined }, breakpoints)).toEqual(kept)
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': false as never }, breakpoints)).toEqual(kept)
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': {} }, breakpoints)).toEqual(kept)
+  })
+
+  it('types a narrowed property in both spellings', () => {
+    const value: ResponsiveStyles<'object-position' | 'c'> = { objectPosition: { sm: 'left' }, c: { sm: 'red' } }
+
+    expect(getStyle(value, breakpoints).classes).toBe('vs:object-position-$object-position vs:c-$c')
   })
 
   it('warns about a blocked property with its message, instead of the unknown-property warning', () => {

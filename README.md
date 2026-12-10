@@ -209,8 +209,12 @@ tag, it finds:
 A camelCase name stands for its kebab-case prefix, as with `:style`:
 `{ objectPosition }` and `v-uno-style:minW` set `object-position` and `min-w`,
 the same as `{ 'object-position': ... }`. The directive, the preset, the ESLint
-rule and the DevTools tab all read it that way, and so do camelCase names in
-`properties` and `blockedProperties`.
+rule and the DevTools tab all read it that way.
+
+`properties` and `blockedProperties` take the prefix itself, so a name with
+capitals there throws. **Breaking:** before this, `properties: ['bgPos']` wrote
+`bgPos-$bgPos` classes for a custom rule of that spelling. Rename both the entry
+and the rule to `bg-pos`.
 
 A directive registered as `unoStyle` is found as `v-unoStyle` and as
 `v-uno-style`, the two spellings Vue resolves. HTML comments and escaped code

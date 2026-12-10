@@ -30,6 +30,13 @@ describe('inspectValue', () => {
     expect(kinds({ minW: '0' })).toEqual([])
   })
 
+  it('folds both spellings of a property the way the directive does, and names the prefix', () => {
+    expect(kinds({ 'min-w': { xl: '1px' }, 'minW': { sm: '2px' } })).toEqual([])
+    expect(kinds({ 'min-w': { sm: '1px' }, 'minW': { xl: '2px' } })).toEqual(['unknown-breakpoint min-w xl'])
+    expect(kinds({ 'min-w': { xl: '1px' }, 'minW': false })).toEqual(['unknown-breakpoint min-w xl'])
+    expect(kinds({ blurRadius: '4px' })).toEqual(['unknown-property blur-radius'])
+  })
+
   it('reports a blocked property with its message, and not as unknown', () => {
     const blocking = resolveProperties(['c'], { blockedProperties: [{ name: 'mt', message: 'Use gap.' }] })
 

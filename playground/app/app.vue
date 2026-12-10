@@ -86,6 +86,8 @@ const width = { sm: '100%', md: '100%', lg: '50%' }
 
 /* Camel-case keys: `objectPosition` sets the `object-position` prefix. */
 const focus = { sm: 'left', md: 'center', lg: 'right' }
+/* `maxW` is a default property nobody configures, so only the preset's scan safelists `max-w`. */
+const frame = { sm: '100%', md: '160px', lg: '200px' }
 
 /* 4. Custom value formats. */
 const pattern = computed(() => ({
@@ -291,16 +293,19 @@ const override = { sm: '#16a34a', md: '#2563eb' }
 
       <section>
         <h2>camelCase keys</h2>
-        <p>A camelCase key stands for its kebab-case prefix, as in <code>:style</code>: <code>objectPosition</code> sets <code>object-position</code>, the same as <code>'object-position'</code>. The directive, the preset's scan, ESLint and the DevTools tab all read it that way. The image is cropped to its <code>sm</code>, <code>md</code> or <code>lg</code> panel by breakpoint.</p>
+        <p>A camelCase key stands for its kebab-case prefix, as in <code>:style</code>: <code>objectPosition</code> sets <code>object-position</code>, the same as <code>'object-position'</code>. The directive, the preset's scan, ESLint and the DevTools tab all read it that way. The image is cropped to its <code>sm</code>, <code>md</code> or <code>lg</code> panel by breakpoint. <code>maxW</code> is not configured: only the scan reading it as <code>max-w</code> safelists its classes.</p>
         <img
           data-playground-camel-case
           class="focal"
           :src="`${base}panels.svg`"
           alt="The panel for the current breakpoint"
-          v-uno-style="{ objectPosition: focus }"
+          v-uno-style="{ objectPosition: focus, maxW: frame }"
         >
-        <GeneratedOutput :value="{ objectPosition: focus }" />
-        <pre><code>&lt;img v-uno-style="{ objectPosition: { sm: 'left', md: 'center', lg: 'right' } }" /&gt;</code></pre>
+        <GeneratedOutput :value="{ objectPosition: focus, maxW: frame }" />
+        <pre><code>&lt;img v-uno-style="{
+  objectPosition: { sm: 'left', md: 'center', lg: 'right' },
+  maxW: { sm: '100%', md: '160px', lg: '200px' }
+}" /&gt;</code></pre>
       </section>
 
       <section>

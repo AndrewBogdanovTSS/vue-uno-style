@@ -6,8 +6,15 @@ import { blockedPropertyMessage, builtInFormats, findBlocked, isKnownProperty, t
 export type StyleValue = number | string
 /** `false` and `undefined` leave a breakpoint unset, so `condition && value` type-checks. */
 export type Responsive<T = StyleValue> = Record<string, T | false | undefined>
-/** Responsive values per property. Narrow `P` to the configured property names for type safety. */
-export type ResponsiveStyles<P extends string = string> = Partial<Record<P, Responsive>>
+/** The camelCase spelling of a kebab-case prefix: `object-position` gives `objectPosition`. */
+export type CamelCaseProperty<P extends string> = P extends `${infer Head}-${infer Tail}`
+  ? `${Head}${Capitalize<CamelCaseProperty<Tail>>}`
+  : P
+/**
+ * Responsive values per property. Narrow `P` to the configured property names for type safety;
+ * each one is accepted in its camelCase spelling too.
+ */
+export type ResponsiveStyles<P extends string = string> = Partial<Record<P | CamelCaseProperty<P>, Responsive>>
 
 export interface StyleResult {
   classes: string
@@ -20,6 +27,22 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
 const isDevelopment = () => typeof process === 'undefined' || process.env.NODE_ENV !== 'production'
 
 /**
+ * The entries of a binding value that set something, keyed by the prefix each name stands for.
+ * Of two spellings of one property (`minW` and `min-w`), the later one that sets a value wins and
+ * takes the later position; an empty one leaves the other in place.
+ */
+export const styleEntries = <T>(config: Record<string, T>): [string, T][] => {
+  const entries = new Map<string, T>()
+  Object.entries(config).forEach(([prop, value]) => {
+    if (isEmptyValue(value) || (isObject(value) && Object.keys(value).length === 0)) return
+    const name = toPropertyName(prop)
+    entries.delete(name)
+    entries.set(name, value)
+  })
+  return [...entries]
+}
+
+/**
  * Converts responsive values into UnoCSS classes and CSS custom properties.
  *
  * Pass the resolved `properties` to apply their value formats and to warn, during development,
@@ -27,7 +50,7 @@ const isDevelopment = () => typeof process === 'undefined' || process.env.NODE_E
  * only the built-in formats apply.
  *
  * A camelCase key or argument names its kebab-case prefix: `objectPosition` sets `object-position`.
- * When both spellings are given, the later one wins.
+ * When both spellings set a value, the later one wins.
  */
 export const getStyle = (
   config: Responsive | ResponsiveStyles,
@@ -36,20 +59,11 @@ export const getStyle = (
   properties?: ResolvedProperties
 ): StyleResult => {
   const given = (arg ? { [arg]: config } : config) as Record<string, Responsive | undefined>
-  const styleConfig = new Map<string, Responsive | undefined>()
-  Object.entries(given).forEach(([prop, value]) => {
-    const name = toPropertyName(prop)
-    // Re-inserted, so a later spelling of the same property also takes the later position
-    styleConfig.delete(name)
-    styleConfig.set(name, value)
-  })
 
-  const result = [...styleConfig].reduce<{
+  const result = styleEntries(given).reduce<{
     classes: string[]
     style: Record<string, StyleValue>
   }>((acc, [prop, value]) => {
-    if (isEmptyValue(value) || (isObject(value) && Object.keys(value).length === 0)) return acc
-
     const blocked = findBlocked(properties, prop)
     if (blocked && isDevelopment()) {
       console.warn(`[vue-uno-style] ${blockedPropertyMessage(blocked)}`)

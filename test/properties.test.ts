@@ -97,15 +97,18 @@ describe('resolveProperties', () => {
     expect(() => resolveProperties(['c', { name: 'c' }])).toThrow('"c" is configured more than once')
   })
 
-  it('reads a camelCase name as its kebab-case prefix', () => {
-    const resolved = resolveProperties(['objectPosition'], { blockedProperties: ['maxW'] })
+  it('finds a configured or blocked property by its camelCase key', () => {
+    const resolved = resolveProperties(['object-position'], { blockedProperties: ['max-w'] })
 
-    expect(resolved.names).toEqual(['object-position'])
-    expect(resolved.blocked).toEqual([{ name: 'max-w' }])
     expect(isKnownProperty(resolved, 'objectPosition')).toBe(true)
     expect(isKnownProperty(resolved, 'object-position')).toBe(true)
     expect(findBlocked(resolved, 'maxW')).toEqual({ name: 'max-w' })
-    expect(() => resolveProperties(['object-position', 'objectPosition'])).toThrow('"object-position" is configured more than once')
+  })
+
+  it('rejects a configured or blocked name with capitals, which a custom rule may match as written', () => {
+    expect(() => resolveProperties(['bgPos'])).toThrow('Property name "bgPos" has capitals. Configure the UnoCSS prefix "bg-pos"')
+    expect(() => resolveProperties([{ name: 'objectPosition' }])).toThrow('prefix "object-position"')
+    expect(() => resolveProperties(['c'], { blockedProperties: ['maxW'] })).toThrow('prefix "max-w"')
   })
 
   it.each([['objectPosition', 'object-position'], ['minW', 'min-w'], ['gap-x', 'gap-x'], ['c', 'c']])('names %j as %j', (name, prefix) => {

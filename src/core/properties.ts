@@ -67,6 +67,22 @@ export const toPropertyName = (name: string): string =>
   /[A-Z]/.test(name) ? name.replace(/\B([A-Z])/g, '-$1').toLowerCase() : name
 
 /**
+ * A configured or blocked name, which must be the UnoCSS prefix itself. A mixed-case name throws
+ * instead of being rewritten: a custom rule written for `bgPos-$<variable>` would silently stop
+ * matching the `bg-pos` classes the directive writes.
+ */
+const configuredName = (name: string): string => {
+  const prefix = toPropertyName(name)
+  if (prefix !== name) {
+    throw new Error(
+      `[vue-uno-style] Property name "${name}" has capitals. Configure the UnoCSS prefix "${prefix}" `
+      + 'and match it in any custom rule. Templates may still use the camelCase key.'
+    )
+  }
+  return name
+}
+
+/**
  * Properties the directive knows without configuration. Every one has a `<prefix>-$<variable>`
  * rule in `presetMini`, `presetWind3` and `presetWind4`, except `bgi` and `bgv`, whose rules the
  * preset ships. None is safelisted until the source uses it, so an unused one costs no CSS.
@@ -121,7 +137,7 @@ export const resolveProperties = (
         + 'Use a UnoCSS utility prefix made of letters, digits and dashes.'
       )
     }
-    const name = toPropertyName(given)
+    const name = configuredName(given)
     if (names.includes(name)) {
       throw new Error(`[vue-uno-style] Property "${name}" is configured more than once.`)
     }
@@ -172,7 +188,7 @@ const resolveBlocked = (entries: readonly BlockedPropertyConfig[] | undefined): 
         + 'Use a UnoCSS utility prefix made of letters, digits and dashes.'
       )
     }
-    const name = toPropertyName(given)
+    const name = configuredName(given)
     if (blocked.some((item) => item.name === name)) {
       throw new Error(`[vue-uno-style] Property "${name}" is blocked more than once.`)
     }

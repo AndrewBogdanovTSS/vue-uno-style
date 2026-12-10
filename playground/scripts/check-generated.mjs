@@ -33,13 +33,17 @@ const expectations = {
   'data-playground-collapsed': ['vs:w-$w', 'vs:lg:w-$w-lg', '--w-lg:50%'],
   // Default properties the preset found in the template, not configured
   'data-playground-scanned': ['vs:mt-$mt', 'vs:md:mt-$mt-md', 'vs:px-$px', '--mt-md:1.5rem'],
-  // The camelCase key `objectPosition` writes the `object-position` prefix
+  // The camelCase keys `objectPosition` and `maxW` write the `object-position` and `max-w` prefixes
   'data-playground-camel-case': [
     'vs:object-position-$object-position',
     'vs:md:object-position-$object-position-md',
     'vs:lg:object-position-$object-position-lg',
     '--object-position:left',
-    '--object-position-lg:right'
+    '--object-position-lg:right',
+    'vs:max-w-$max-w',
+    'vs:md:max-w-$max-w-md',
+    'vs:lg:max-w-$max-w-lg',
+    '--max-w-lg:200px'
   ],
   // The `url` format wraps the plain URLs, which carry the site's base path
   'data-playground-format': ['vs:bgi-$bgi', `--bgi:url(${base}dots.svg)`, `--bgi-md:url(${base}grid.svg)`],
@@ -55,7 +59,9 @@ for (const [marker, values] of Object.entries(expectations)) {
   const element = tag(marker)
   for (const value of values) assert.ok(element.includes(value), `${marker} is missing ${value}`)
 }
-assert.ok(!tag('data-playground-camel-case').includes('objectPosition'), 'data-playground-camel-case kept the camelCase name')
+for (const camel of ['objectPosition', 'maxW']) {
+  assert.ok(!tag('data-playground-camel-case').includes(camel), `data-playground-camel-case kept the camelCase name ${camel}`)
+}
 const collapsed = tag('data-playground-collapsed')
 assert.ok(!collapsed.includes('-md'), 'data-playground-collapsed kept a repeated md value')
 
@@ -84,11 +90,20 @@ assert.match(css, /@media \((?:min-width: ?768px|width>=768px)\)/)
 for (const selector of ['.vs\\:mt-\\$mt{', '.vs\\:md\\:mt-\\$mt-md{', '.vs\\:lg\\:mt-\\$mt-lg{', '.vs\\:px-\\$px{']) {
   assert.ok(css.includes(selector), `no CSS for the scanned selector ${selector}`)
 }
-// The camelCase key is scanned under its kebab-case name, at every breakpoint
-for (const selector of ['.vs\\:md\\:object-position-\\$object-position-md{', '.vs\\:lg\\:object-position-\\$object-position-lg{']) {
+// `max-w` is not configured, so only the scan reading the camelCase key `maxW` as `max-w`
+// safelists it. `object-position` is configured, so its base class is checked above.
+for (const selector of [
+  '.vs\\:max-w-\\$max-w{',
+  '.vs\\:md\\:max-w-\\$max-w-md{',
+  '.vs\\:lg\\:max-w-\\$max-w-lg{',
+  '.vs\\:md\\:object-position-\\$object-position-md{',
+  '.vs\\:lg\\:object-position-\\$object-position-lg{'
+]) {
   assert.ok(css.includes(selector), `no CSS for the camelCase selector ${selector}`)
 }
-assert.ok(!css.includes('objectPosition'), 'CSS has a class named after the camelCase key')
+for (const camel of ['objectPosition', 'maxW']) {
+  assert.ok(!css.includes(camel), `CSS has a class named after the camelCase key ${camel}`)
+}
 for (const unused of ['mb', 'ml', 'mr', 'my', 'pl', 'pr', 'pb', 'pt', 'tracking', 'indent']) {
   assert.ok(!css.includes(`.vs\\:${unused}-\\$${unused}`), `CSS has the unused default property "${unused}"`)
 }
@@ -96,4 +111,4 @@ for (const unused of ['mb', 'ml', 'mr', 'my', 'pl', 'pr', 'pb', 'pt', 'tracking'
 console.log('PASS  generated HTML contains the directive output for every demo')
 console.log(`PASS  every configured property has CSS, and assets resolve under ${base}`)
 console.log('PASS  scanned default properties have CSS, and unused ones have none')
-console.log('PASS  the camelCase key objectPosition writes and safelists object-position')
+console.log('PASS  the camelCase keys objectPosition and maxW write object-position and max-w, and the scan safelists max-w')
