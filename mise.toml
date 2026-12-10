@@ -1,5 +1,5 @@
 # `packageManager` in package.json is the exact pnpm source of truth. mise only
 # bootstraps the toolchain on machines where Node and pnpm are not installed.
 [tools]
-node = "26.13.1"
+node = "26.15.0"
 pnpm = "12.25.1"
