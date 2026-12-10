@@ -59,6 +59,30 @@ const FORMATS: readonly PropertyFormat[] = ['url']
 export const isPropertyName = (name: unknown): name is string => typeof name === 'string' && NAME.test(name)
 
 /**
+ * The UnoCSS prefix a property name stands for: its kebab-case form, so a camelCase key such as
+ * `objectPosition` sets `object-position`, the way `:style` accepts both spellings. A name
+ * already in kebab-case is returned as given.
+ */
+export const toPropertyName = (name: string): string =>
+  /[A-Z]/.test(name) ? name.replace(/\B([A-Z])/g, '-$1').toLowerCase() : name
+
+/**
+ * A configured or blocked name, which must be the UnoCSS prefix itself. A mixed-case name throws
+ * instead of being rewritten: a custom rule written for `bgPos-$<variable>` would silently stop
+ * matching the `bg-pos` classes the directive writes.
+ */
+const configuredName = (name: string): string => {
+  const prefix = toPropertyName(name)
+  if (prefix !== name) {
+    throw new Error(
+      `[vue-uno-style] Property name "${name}" has capitals. Configure the UnoCSS prefix "${prefix}" `
+      + 'and match it in any custom rule. Templates may still use the camelCase key.'
+    )
+  }
+  return name
+}
+
+/**
  * Properties the directive knows without configuration. Every one has a `<prefix>-$<variable>`
  * rule in `presetMini`, `presetWind3` and `presetWind4`, except `bgi` and `bgv`, whose rules the
  * preset ships. None is safelisted until the source uses it, so an unused one costs no CSS.
@@ -105,14 +129,15 @@ export const resolveProperties = (
   const formats: Record<string, PropertyFormat> = { ...builtInFormats }
 
   properties?.forEach((property) => {
-    const { name, format } = typeof property === 'string' ? { name: property, format: undefined } : property
+    const { name: given, format } = typeof property === 'string' ? { name: property, format: undefined } : property
 
-    if (!isPropertyName(name)) {
+    if (!isPropertyName(given)) {
       throw new Error(
-        `[vue-uno-style] Invalid property name ${JSON.stringify(name)}. `
+        `[vue-uno-style] Invalid property name ${JSON.stringify(given)}. `
         + 'Use a UnoCSS utility prefix made of letters, digits and dashes.'
       )
     }
+    const name = configuredName(given)
     if (names.includes(name)) {
       throw new Error(`[vue-uno-style] Property "${name}" is configured more than once.`)
     }
@@ -155,14 +180,15 @@ const resolveBlocked = (entries: readonly BlockedPropertyConfig[] | undefined): 
   const blocked: BlockedProperty[] = []
 
   entries?.forEach((entry) => {
-    const { name, message } = typeof entry === 'string' ? { name: entry, message: undefined } : entry
+    const { name: given, message } = typeof entry === 'string' ? { name: entry, message: undefined } : entry
 
-    if (!isPropertyName(name)) {
+    if (!isPropertyName(given)) {
       throw new Error(
-        `[vue-uno-style] Invalid blocked property name ${JSON.stringify(name)}. `
+        `[vue-uno-style] Invalid blocked property name ${JSON.stringify(given)}. `
         + 'Use a UnoCSS utility prefix made of letters, digits and dashes.'
       )
     }
+    const name = configuredName(given)
     if (blocked.some((item) => item.name === name)) {
       throw new Error(`[vue-uno-style] Property "${name}" is blocked more than once.`)
     }
@@ -181,14 +207,14 @@ const resolveBlocked = (entries: readonly BlockedPropertyConfig[] | undefined): 
  * 0.4.0, which have no `blocked` list.
  */
 export const findBlocked = (properties: (Pick<ResolvedProperties, 'names'> & Partial<Pick<ResolvedProperties, 'blocked'>>) | undefined, name: string): BlockedProperty | undefined =>
-  properties?.blocked?.find((item) => item.name === name)
+  properties?.blocked?.find((item) => item.name === toPropertyName(name))
 
 /**
- * Whether the directive knows `name`. Properties resolved before 0.4.0 have no `known` list, so
+ * Whether the directive knows `name`, in either spelling (`objectPosition` or `object-position`). Properties resolved before 0.4.0 have no `known` list, so
  * their configured `names` stand in for it.
  */
 export const isKnownProperty = (properties: Pick<ResolvedProperties, 'names'> & Partial<Pick<ResolvedProperties, 'known'>>, name: string): boolean =>
-  (properties.known ?? properties.names).includes(name)
+  (properties.known ?? properties.names).includes(toPropertyName(name))
 
 /** The sentence every report of a blocked property uses, with its message when it has one. */
 export const blockedPropertyMessage = ({ name, message }: BlockedProperty): string =>

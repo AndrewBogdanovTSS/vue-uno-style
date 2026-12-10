@@ -1,4 +1,4 @@
-import { isPropertyName } from './properties'
+import { isPropertyName, toPropertyName } from './properties'
 
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -151,6 +151,9 @@ export const objectLiteralKeys = (expression: string): string[] => {
  * and the top-level keys of each object literal value. A value that is not an object literal,
  * such as `v-uno-style="block.styles"`, names no property: its keys only exist at runtime.
  *
+ * Names are given as the prefixes they stand for: a camelCase key such as `objectPosition` gives
+ * `object-position`.
+ *
  * Only attributes of real tags count, so HTML comments and escaped code samples
  * (`&lt;p v-uno-style:mb="..."&gt;`) do not. A tag written out in a Markdown code block does.
  */
@@ -169,8 +172,8 @@ export const findUsedProperties = (code: string, directiveName: string): string[
     for (const { name, value } of attributes) {
       const directive = pattern.exec(name)
       if (!directive) continue
-      if (directive[1]) found.add(directive[1])
-      else objectLiteralKeys(value ?? '').forEach((key) => found.add(key))
+      if (directive[1]) found.add(toPropertyName(directive[1]))
+      else objectLiteralKeys(value ?? '').forEach((key) => found.add(toPropertyName(key)))
     }
   }
 

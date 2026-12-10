@@ -1,5 +1,6 @@
 import type { ResolvedBreakpoints } from '../core/breakpoints'
 import type { ResolvedProperties } from '../core/properties'
+import { styleEntries } from '../core/getStyle'
 import { isEmptyValue } from '../core/getStyleProps'
 import { blockedPropertyMessage, findBlocked, isKnownProperty } from '../core/properties'
 
@@ -60,9 +61,8 @@ export const inspectValue = (
   const known = [breakpoints.base, ...breakpoints.prefixed]
   const warnings: ValueWarning[] = []
 
-  Object.entries(config).forEach(([property, responsive]) => {
-    if (isEmptyValue(responsive)) return
-
+  // Keyed and folded as the directive reads them, so a warning names the prefix the class uses
+  styleEntries(config).forEach(([property, responsive]) => {
     const blocked = findBlocked(properties, property)
     if (blocked) {
       warnings.push({ kind: 'blocked-property', property, message: blockedPropertyMessage(blocked) })

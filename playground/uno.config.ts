@@ -1,4 +1,4 @@
-import type { UserConfig } from 'unocss'
+import type { Preset, UserConfig } from 'unocss'
 import process from 'node:process'
 import { defineConfig, presetMini, presetWind3, presetWind4 } from 'unocss'
 import { breakpoints } from './config/vue-uno-style.ts'
@@ -7,6 +7,14 @@ import { breakpoints } from './config/vue-uno-style.ts'
 // stripped, so the default property `order` gets no CSS: the DevTools tab lists it under
 // "Removed by the UnoCSS blocklist". To forbid a property for the team, use `blockedProperties`.
 const blocklist: UserConfig['blocklist'] = [[/^order-/, { message: 'Reorder the markup instead.' }]]
+
+// presetWind3 and presetWind4 serve `object-position-$<variable>`; presetMini has no such rule.
+// It comes as a preset rather than top-level `rules`: @unocss/nuxt applies this file over the
+// vue-uno-style module's merged config, so a top-level `rules` would drop the `bgi`/`bgv` rules.
+const presetObjectPosition: Preset = {
+  name: 'playground-object-position',
+  rules: [[/^object-position-\$([\w-]+)$/, ([, name]) => ({ 'object-position': `var(--${name})` })]]
+}
 
 /**
  * `PLAYGROUND_PRESET` picks the base preset, so CI can verify the playground under each one the
@@ -20,7 +28,7 @@ const blocklist: UserConfig['blocklist'] = [[/^order-/, { message: 'Reorder the 
  */
 const configs = {
   mini: () => defineConfig({
-    presets: [presetMini({ preflight: 'on-demand' })],
+    presets: [presetMini({ preflight: 'on-demand' }), presetObjectPosition],
     blocklist,
     theme: { breakpoints }
   }),

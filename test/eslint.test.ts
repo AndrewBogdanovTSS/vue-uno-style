@@ -82,6 +82,13 @@ describe('vue-uno-style/no-multiple-v-style', () => {
         .toEqual([expect.objectContaining({ messageId: 'unknownStyleProp' })])
     })
 
+    it('reads a camelCase argument or key as its kebab-case prefix', () => {
+      expect(verify('<template><div v-uno-style:minW="a" /></template>')).toHaveLength(0)
+      expect(verify('<template><div v-uno-style="{ maxW: a, gapX: b }" /></template>')).toHaveLength(0)
+      expect(verify('<template><div v-uno-style="{ objectPosition: a }" /></template>'))
+        .toEqual([expect.objectContaining({ messageId: 'unknownStyleProp' })])
+    })
+
     it('allows a dynamic argument because it cannot be checked statically', () => {
       expect(verify('<template><div v-uno-style:[prop]="value" /></template>'))
         .toHaveLength(0)

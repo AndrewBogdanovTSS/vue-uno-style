@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resolveBreakpoints } from '../src/core/breakpoints'
+import type { ResponsiveStyles } from '../src/core/getStyle'
 import { getStyle } from '../src/core/getStyle'
 import { resolveProperties } from '../src/core/properties'
 
@@ -44,6 +45,39 @@ describe('getStyle', () => {
     expect(warn).toHaveBeenCalledWith(
       '[vue-uno-style] Property "paddign" is neither configured nor a default property, so its classes are not safelisted.'
     )
+  })
+
+  it('reads a camelCase key or argument as its kebab-case prefix, without a warning', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const properties = resolveProperties(['object-position'])
+
+    expect(getStyle({ objectPosition: { sm: 'top', md: 'center' }, minW: { sm: '0' } }, breakpoints, undefined, properties)).toEqual({
+      classes: 'vs:object-position-$object-position vs:md:object-position-$object-position-md vs:min-w-$min-w',
+      style: { '--object-position': 'top', '--object-position-md': 'center', '--min-w': '0' }
+    })
+    expect(getStyle({ sm: 'top' }, breakpoints, 'objectPosition', properties).classes).toBe('vs:object-position-$object-position')
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  it('lets the later spelling win when both name one property', () => {
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': { sm: '2px' } }, breakpoints)).toEqual({
+      classes: 'vs:min-w-$min-w',
+      style: { '--min-w': '2px' }
+    })
+  })
+
+  it('keeps the other spelling when the later one sets nothing', () => {
+    const kept = { classes: 'vs:min-w-$min-w', style: { '--min-w': '1px' } }
+
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': undefined }, breakpoints)).toEqual(kept)
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': false as never }, breakpoints)).toEqual(kept)
+    expect(getStyle({ 'min-w': { sm: '1px' }, 'minW': {} }, breakpoints)).toEqual(kept)
+  })
+
+  it('types a narrowed property in both spellings', () => {
+    const value: ResponsiveStyles<'object-position' | 'c'> = { objectPosition: { sm: 'left' }, c: { sm: 'red' } }
+
+    expect(getStyle(value, breakpoints).classes).toBe('vs:object-position-$object-position vs:c-$c')
   })
 
   it('warns about a blocked property with its message, instead of the unknown-property warning', () => {

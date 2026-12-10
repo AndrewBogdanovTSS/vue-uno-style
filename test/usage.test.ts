@@ -39,6 +39,12 @@ describe('findUsedProperties', () => {
     expect(findUsedProperties(sfc, 'uno-style')).toEqual(['c', 'mt', 'px', 'gap-y', 'w'])
   })
 
+  it('gives a camelCase argument or key as its kebab-case prefix', () => {
+    const code = '<img v-uno-style="{ objectPosition: pos, \'maxW\': w }" /><p v-uno-style:minH="h" />'
+
+    expect(findUsedProperties(code, 'uno-style')).toEqual(['object-position', 'max-w', 'min-h'])
+  })
+
   it('reads a renamed directive only', () => {
     const code = '<div v-style:mb="a" v-uno-style:mt="b" />'
 
