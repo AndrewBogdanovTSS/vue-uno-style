@@ -84,6 +84,9 @@ const toolbar = { c: { sm: '#7c3aed', md: '#0891b2' }, gap: { sm: '0.5rem', md: 
 /* 3. Scalars and repeated values. */
 const width = { sm: '100%', md: '100%', lg: '50%' }
 
+/* Camel-case keys: `objectPosition` sets the `object-position` prefix. */
+const focus = { sm: 'left', md: 'center', lg: 'right' }
+
 /* 4. Custom value formats. */
 const pattern = computed(() => ({
   bg: { sm: '#4f46e5', md: '#0f766e' },
@@ -287,12 +290,26 @@ const override = { sm: '#16a34a', md: '#2563eb' }
       </section>
 
       <section>
+        <h2>camelCase keys</h2>
+        <p>A camelCase key stands for its kebab-case prefix, as in <code>:style</code>: <code>objectPosition</code> sets <code>object-position</code>, the same as <code>'object-position'</code>. The directive, the preset's scan, ESLint and the DevTools tab all read it that way. The image is cropped to its <code>sm</code>, <code>md</code> or <code>lg</code> panel by breakpoint.</p>
+        <img
+          data-playground-camel-case
+          class="focal"
+          :src="`${base}panels.svg`"
+          alt="The panel for the current breakpoint"
+          v-uno-style="{ objectPosition: focus }"
+        >
+        <GeneratedOutput :value="{ objectPosition: focus }" />
+        <pre><code>&lt;img v-uno-style="{ objectPosition: { sm: 'left', md: 'center', lg: 'right' } }" /&gt;</code></pre>
+      </section>
+
+      <section>
         <h2>Custom value formats</h2>
         <p><code>bgi</code> takes <code>format: 'url'</code> on its own, so plain image URLs are wrapped in <code>url()</code>. The preset ships the rules for <code>bgi</code> and <code>bgv</code>, since no base preset has them.</p>
         <div data-playground-format class="pattern" v-uno-style="pattern" />
         <GeneratedOutput :value="pattern" />
         <pre><code>// config/vue-uno-style.ts
-export const properties = ['c', 'bg', 'p', 'gap', 'w', 'bgv', 'bgi']</code></pre>
+export const properties = ['c', 'bg', 'p', 'gap', 'w', 'bgv', 'bgi', 'object-position']</code></pre>
       </section>
 
       <section>
@@ -522,6 +539,7 @@ pre code { padding: 0; background: none; }
 .outlined { color: var(--text-highlighted); background: var(--bg-muted); border: 1px dashed var(--border); border-radius: 6px; }
 
 .pattern { height: 140px; border-radius: 8px; }
+.focal { display: block; width: 160px; height: 160px; object-fit: cover; border-radius: 8px; }
 
 .update-card { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; border-radius: 12px; }
 .update-card strong { font-size: 20px; }

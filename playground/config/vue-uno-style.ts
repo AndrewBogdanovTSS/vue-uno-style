@@ -9,8 +9,10 @@ import type { BlockedPropertyConfig, BreakpointConfig, PropertyConfig } from 'vu
 export const breakpoints = { sm: '0px', md: '768px', lg: '1024px' } satisfies BreakpointConfig
 
 // Every property the page's directives set. Every base preset has a `<prefix>-$<variable>` rule for the plain ones,
-// and the package's preset serves `bgv` and `bgi`, whose plain URL values take the built-in `url` format
-export const properties = ['c', 'bg', 'p', 'gap', 'w', 'bgv', 'bgi'] satisfies PropertyConfig[]
+// and the package's preset serves `bgv` and `bgi`, whose plain URL values take the built-in `url` format.
+// `object-position` is not a default property, so it is configured; presetMini has no rule for it,
+// so `uno.config.ts` adds one there. The page sets it with the camelCase key `objectPosition`
+export const properties = ['c', 'bg', 'p', 'gap', 'w', 'bgv', 'bgi', 'object-position'] satisfies PropertyConfig[]
 
 // A default property the playground forbids: the preset never generates its CSS, and ESLint reports
 // it, as `fixtures/blocked-property.vue` proves
