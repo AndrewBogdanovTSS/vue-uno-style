@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Nuxt playground for the built vue-uno-style package, deployed to GitHub Pages.",
-  "packageManager": "pnpm@12.28.0",
+  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
