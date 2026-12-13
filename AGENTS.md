@@ -100,3 +100,10 @@ The stack moves fast (UnoCSS 66, `@nuxt/kit` 4, ESLint 10 flat config, TypeScrip
 tsdown 0.x, Babel 8). Before relying on remembered APIs, check the installed version's types and
 sources in `node_modules`, and, when the Context7 MCP server is available, its documentation for
 the exact version in use.
+
+## Claude Code itself
+
+Before saying what Claude Code can or cannot do (instruction files such as this one, plugins,
+settings, hooks, MCP), check the current docs at code.claude.com instead of relying on memory.
+Claude Code changes faster than training data: for example, it reads this `AGENTS.md` directly
+when no `CLAUDE.md` applies, so no `CLAUDE.md` wrapper is needed.
