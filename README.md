@@ -786,9 +786,9 @@ module wires both for you.
 
 ```bash
 pnpm install
+pnpm build
 pnpm check
 pnpm test:unit
-pnpm build
 pnpm smoke
 pnpm check:docs
 pnpm playground:install && pnpm playground:verify
@@ -798,12 +798,13 @@ The toolchain is [Vite+](https://viteplus.dev/guide/), configured in
 `vite.config.ts`: `vp lint` (Oxlint, with type-aware rules and a type check),
 `vp test` (Vitest), `vp pack` (tsdown) and `vpx` for the TypeScript scripts.
 `pnpm check` lints and type-checks in one pass; `pnpm lint` and `pnpm typecheck`
-run one half each. ESLint stays a dev dependency for the rule's tests,
+run one half each. Build first: `playground-vite` imports the package, whose
+types live in `dist/`. ESLint stays a dev dependency for the rule's tests,
 `pnpm smoke` and the playground.
 
 `pnpm install` installs the Git hooks through `vp config`: `pre-commit` checks
 the staged files (`vp staged`), `pre-push` runs `pnpm check` and
-`pnpm check:docs`. `VP_GIT_HOOKS=0` skips them. A clone that used the old
+`pnpm check:docs`, building first when `dist/` is missing. `VP_GIT_HOOKS=0` skips them. A clone that used the old
 `pnpm hooks:install` still has `core.hooksPath` set to `.githooks`, which
 Vite+ will not replace: run `git config --unset core.hooksPath`, then
 `pnpm install`.

@@ -1,3 +1,5 @@
 # The full verification runs in CI. This hook catches fast failures locally.
+# playground-vite imports vue-uno-style, whose types live in dist/: a fresh clone builds first.
+[ -d dist ] || pnpm build
 pnpm check
 pnpm check:docs

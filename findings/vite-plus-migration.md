@@ -36,6 +36,8 @@ and tsrs 7.1.0-rc.5. Done on 2026-12-19.
    `tsconfig.json` that references `.nuxt/` (N2, N5).
 10. Type-check `.vue` files with `vue-tsc` on TypeScript 6, next to tsrs on TypeScript 7 (V4).
 11. In `run.tasks`, two `dependsOn` entries run in parallel: chain tasks that share files (V3).
+12. When a workspace member imports the root package, root `vp check` needs its `dist/` types:
+    build before checking, in CI and in hooks (V6).
 
 ---
 
@@ -332,6 +334,13 @@ then lint- and type-checks the member too (58 files instead of 49).
 `@media (width>=1024px)` where UnoCSS generated `(min-width: 1024px)`: Vite 8's CSS minifier
 rewrites it. Range syntax needs Safari 16.4 or newer; an app that supports older browsers should
 check its CSS build target. This is Vite 8, not Vite+ specifically.
+
+**V6. Root `vp check` needs the package built first.** *Observed.* The member imports
+`vue-uno-style`, whose `exports` point its types at `dist/`. Locally `dist/` existed and
+`pnpm check` passed; in CI the `build` job ran `pnpm check` before `pnpm build` and failed with five
+`TS2307: Cannot find module 'vue-uno-style'`. `rm -rf dist && pnpm check` reproduces it. Fix: build
+before `check` in CI and in the release workflow, and in the pre-push hook build when `dist/` is
+missing. A stale `dist/` still type-checks the app against old types; CI always builds fresh.
 
 ---
 
