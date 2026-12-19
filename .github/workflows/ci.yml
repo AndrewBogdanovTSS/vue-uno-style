@@ -13,12 +13,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      # Node, pnpm and Vite+ in one step; installs dependencies with `vp install`
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
       # Lint and type check in one pass (Oxlint + tsrs)
       - run: pnpm check
       - run: pnpm build
@@ -37,12 +36,11 @@ jobs:
         node: ['24.0.0', '24', '26']
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      # Node, pnpm and Vite+ in one step; installs dependencies with `vp install`
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: ${{ matrix.node }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
       - uses: actions/download-artifact@v8
         with:
           name: dist
@@ -54,12 +52,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      # Node, pnpm and Vite+ in one step; installs dependencies with `vp install`
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
       - uses: actions/download-artifact@v8
         with:
           name: dist
@@ -82,12 +79,11 @@ jobs:
       PLAYGROUND_PRESET: ${{ matrix.preset }}
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
+      # Node, pnpm and Vite+ in one step; installs dependencies with `vp install`
+      - uses: voidzero-dev/setup-vp@v1.23.1
         with:
           node-version: '26'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache: true
       - uses: actions/download-artifact@v8
         with:
           name: dist
