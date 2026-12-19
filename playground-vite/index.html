@@ -6,6 +6,10 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="description" content="vue-uno-style in a plain Vite app: responsive styles from runtime data, without Nuxt." />
     <title>vue-uno-style without Nuxt</title>
+    <!-- Applies a theme saved by the toggle before the first paint, so the page doesn't flash the system theme -->
+    <script>
+      try { var t = localStorage.getItem('vue-uno-style-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500&display=swap" />

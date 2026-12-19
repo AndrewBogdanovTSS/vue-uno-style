@@ -4,7 +4,8 @@ import { breakpoints } from '~~/config/vue-uno-style.ts'
 const THEME_KEY = 'vue-uno-style-theme'
 const REPOSITORY = 'https://github.com/AndrewBogdanovTSS/vue-uno-style'
 
-// Public files live under the app's base URL, which is `/<repository>/` on GitHub Pages.
+// Public files live under the app's base URL, which is `/<repository>/` on GitHub Pages. The Vite
+// playground is deployed under it too, at `vite/` (not served by `nuxt dev`).
 const base = useRuntimeConfig().app.baseURL
 
 useHead({
@@ -168,10 +169,12 @@ const override = { sm: '#16a34a', md: '#2563eb' }
       </span>
       <span class="breakpoint" :class="{ hidden: !breakpoint }" aria-live="polite">
         <!-- Keyed, so a new breakpoint replaces the element and replays its pop animation -->
-        Breakpoint <strong :key="breakpoint">{{ breakpoint ?? 'sm' }}</strong>
+        <span class="label">Breakpoint</span> <strong :key="breakpoint">{{ breakpoint ?? 'sm' }}</strong>
       </span>
       <nav class="links">
-        <a :href="`${REPOSITORY}#readme`" target="_blank">Docs</a>
+        <a :href="`${base}vite/`">Vite<span class="wide"> playground</span></a>
+        <!-- Hidden on the narrowest screens, where GitHub opens the same README -->
+        <a class="docs" :href="`${REPOSITORY}#readme`" target="_blank">Docs</a>
         <a :href="REPOSITORY" target="_blank">GitHub</a>
       </nav>
       <button
@@ -456,16 +459,16 @@ a:hover { text-decoration: underline; }
 /* Sticky chrome is the one place the design blurs. */
 .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 75%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
 .topbar-inner { display: flex; gap: 16px; align-items: center; height: 64px; }
-.brand { display: inline-flex; gap: 8px; align-items: center; font-family: var(--font-heading); font-size: 18px; font-weight: 500; color: var(--text-highlighted); }
-.brand-mark { flex-shrink: 0; width: 24px; height: 24px; }
-.breakpoint { padding: 2px 10px; font-size: 13px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
+.brand { display: inline-flex; flex-shrink: 0; gap: 8px; white-space: nowrap; align-items: center; font-family: var(--font-heading); font-size: 18px; font-weight: 500; color: var(--text-highlighted); }
+.brand-mark { flex-shrink: 0; width: 20px; height: 20px; }
+.breakpoint { flex-shrink: 0; padding: 2px 10px; white-space: nowrap; font-size: 13px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
 .breakpoint strong { display: inline-block; color: var(--primary); font-weight: 600; animation: breakpoint-pop .45s ease-out; }
 @keyframes breakpoint-pop { from { transform: scale(1.6); } to { transform: none; } }
 .breakpoint.hidden { visibility: hidden; }
 .links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; font-weight: 500; }
 .links a { color: var(--text-muted); }
 .links a:hover { color: var(--text-highlighted); text-decoration: none; }
-.theme-toggle { display: grid; place-items: center; width: 36px; height: 36px; margin-left: 4px; font-size: 18px; color: var(--text-muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.theme-toggle { display: grid; flex-shrink: 0; place-items: center; width: 36px; height: 36px; margin-left: 4px; font-size: 18px; color: var(--text-muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
 .theme-toggle:hover { color: var(--text-highlighted); background: var(--bg-accented); }
 
 .hero { display: flex; flex-direction: column; gap: 20px; align-items: center; padding: 56px 0 40px; text-align: center; }
@@ -564,11 +567,17 @@ pre code { padding: 0; background: none; }
 
 .status-badge { display: inline-block; font-size: 14px; font-weight: 600; border-radius: 999px; }
 
+@media (max-width: 419px) {
+  .breakpoint .label, .links .docs { display: none; }
+}
+
 footer { padding: 24px 0 48px; font-size: 14px; text-align: center; color: var(--text-muted); border-top: 1px solid var(--border); }
 
 @media (max-width: 767px) {
   .hero { padding: 40px 0; }
+  .topbar-inner { gap: 10px; }
   .links { gap: 12px; }
+  .links .wide { display: none; }
   .split, .editor { grid-template-columns: minmax(0, 1fr); }
 }
 </style>
