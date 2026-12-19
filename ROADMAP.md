@@ -1,6 +1,6 @@
 # Roadmap
 
-Where `vue-uno-style` goes after 0.1.0, in three phases:
+Where `vue-uno-style` goes, in three phases:
 
 1. UnoCSS `presetMini` and `presetWind4` next to `presetWind3`.
 2. Design-system values: a property takes a theme key such as `red-300`, as well as an
@@ -10,12 +10,21 @@ Where `vue-uno-style` goes after 0.1.0, in three phases:
 
 UnoCSS with `presetWind3` keeps working unchanged throughout.
 
-| Phase | Scope | Release |
+| Phase | Scope | Status |
 | --- | --- | --- |
-| 1 | UnoCSS `presetMini` and `presetWind4`, plus the breakpoint fixes they need (which also fix `presetWind3`) | `vue-uno-style` 0.2.0 |
-| 2 | Design-system values: theme keys resolve to the theme's CSS variables, arbitrary values pass through | `vue-uno-style` 0.3.0 |
-| 3a | Split the repository into a private core, `vue-uno-style` and `vue-tw-style`, with no API change | `vue-uno-style` 0.3.x |
-| 3b | Tailwind CSS 4.1+ support in the new package | `vue-tw-style` 0.1.0 |
+| 1 | UnoCSS `presetMini` and `presetWind4`, plus the breakpoint fixes they need (which also fix `presetWind3`) | released in `vue-uno-style` 0.2.0 |
+| 2 | Design-system values: theme keys resolve to the theme's CSS variables, arbitrary values pass through | planned, for a `vue-uno-style` minor release |
+| 3a | Split the repository into a private core, `vue-uno-style` and `vue-tw-style`, with no API change | planned, for a `vue-uno-style` patch release |
+| 3b | Tailwind CSS 4.1+ support in the new package | planned, for `vue-tw-style` 0.1.0 |
+
+Releases since phase 1 changed what the later phases build on:
+- **0.3.0** moved the directive's classes from `o:` and the `override` layer to `vs:` and the
+  directive's own layer, `v-uno-style` by default.
+- **0.4.0** added default properties, which the preset safelists once a template sets them, and
+  `blockedProperties`.
+
+Phases 2 and 3 below use today's names, except where a measurement quotes the classes it ran
+on. Phase 1 keeps the names it was written with.
 
 Every finding below was measured on 2026-11-21 against `unocss` 66.13.0 (`presetMini`,
 `presetWind3`, `presetWind4`) and `tailwindcss` 4.3.5, generating real CSS. Cascade claims were
@@ -31,15 +40,17 @@ The directive itself is engine-agnostic: it writes whatever class strings and CS
 
 | Part | Engine-specific? | What ties it to UnoCSS |
 | --- | --- | --- |
-| `src/directive.ts`, `core/getStyle.ts`, `core/breakpoints.ts` | no | - |
-| `core/getStyleProps.ts:16`, `core/varsClasses.ts:14` | yes | Both hard-code `o:<bp>:<prop>-$<prop>-<bp>`, in two expressions kept equal only by `test/parity.test.ts` |
-| `src/preset.ts` | yes | Safelist, the `o:` variant and `override` layer, its own breakpoint variant |
+| `src/directive.ts`, `core/getStyle.ts`, `core/breakpoints.ts`, `core/usage.ts` | no | - |
+| `core/getStyleProps.ts`, `core/varsClasses.ts` | yes | Both build `vs:<bp>:<prop>-$<prop>-<bp>`, in two expressions kept equal only by `test/parity.test.ts` |
+| `core/properties.ts` | partly | The default properties are UnoCSS prefixes (`c`, `text-size`), and the messages say "UnoCSS utility prefix" |
+| `src/preset.ts` | yes | Safelist, the source scan as a UnoCSS extractor, the `vs:` variant and its layer, its own breakpoint variant, the `bgi` and `bgv` rules |
 | `src/themeBreakpoints.ts` | yes | Reads breakpoints the way UnoCSS's variants do, from `theme.breakpoint` or `theme.breakpoints` |
 | `src/knownRules.ts` | yes | UnoCSS rules for the prefixes some base presets lack |
 | `src/nuxt.ts` | yes | Requires `@unocss/nuxt`, reads breakpoints from a UnoCSS generator, wires the DevTools tab |
 | `src/devtools/server.ts` | yes | The tab's rule coverage, REPL output and rule suggestions run on the app's UnoCSS generator |
 | `src/devtools/registry.ts`, `inspect.ts`, `client.ts`, `clientUtils.ts`, `page.ts` | no | Record and show directive bindings, and the values the directive ignores |
-| `src/eslint.ts`, `core/webTypes.ts`, `core/properties.ts` | wording only | Messages and docs say "UnoCSS utility prefix" |
+| `src/webTypes.ts` | no | Writes the rewritten web-types file into the installed package |
+| `src/eslint.ts`, `core/webTypes.ts` | wording only | Messages and docs say "UnoCSS utility prefix" |
 
 ---
 
@@ -210,7 +221,7 @@ A token becomes a reference to the theme's CSS variable. The classes stay the sa
 
 ```
 v-uno-style:c="{ sm: 'red-300', md: 'blue-200' }"
--> class="o:c-$c o:md:c-$c-md"   style="--c: var(--colors-red-300); --c-md: var(--colors-blue-200)"
+-> class="vs:c-$c vs:md:c-$c-md"   style="--c: var(--colors-red-300); --c-md: var(--colors-blue-200)"
 ```
 
 - **Neither the classes nor the safelist change.**
@@ -254,7 +265,8 @@ v-uno-style:c="{ sm: 'red-300', md: 'blue-200' }"
 
 1. **`designSystem` option.** The preset, the directive and the Nuxt module all read it, as they
    do `properties`.
-   - `true`: covers every configured property whose prefix maps to a theme section.
+   - `true`: covers every known property, configured or default, whose prefix maps to a theme
+     section.
    - An array narrows it, to sections (`['colors', 'radius']`) or token patterns
      (`['colors:brand-*']`).
 
@@ -269,8 +281,9 @@ v-uno-style:c="{ sm: 'red-300', md: 'blue-200' }"
    - `text` -> colors and font sizes, which do not overlap;
    - `font` -> families and weights.
 
-   A custom property declares its section (`{ name: 'bgv', theme: 'colors' }`) or opts out with
-   `theme: false`. An entry with `format: 'url'` never has one.
+   A custom property declares its section (`{ name: 'fill', theme: 'colors' }`) or opts out with
+   `theme: false`. An entry with `format: 'url'` never has one, and neither does the default
+   `bgv`, which takes whole `background` values.
 3. **Resolving one value**, in this order:
    1. Found in the property's token set: the theme variable's reference. Font sizes map to
       `--text-<token>-fontSize`, and a bare hue such as `red` to its `DEFAULT` shade, the way
@@ -297,7 +310,7 @@ v-uno-style:c="{ sm: 'red-300', md: 'blue-200' }"
      reach ESLint. They surface in the Nuxt DevTools tab:
      - `inspectValue` gains an `unknown-token` warning for a value shaped like a token
        (`word-123`) that is not one, so the **Warnings** tab lists it next to the existing
-       unknown-breakpoint and dropped-value warnings.
+       `unknown-property`, `unknown-breakpoint` and `invalid-value` warnings.
      - The **REPL** and the **Elements** table show what each value resolved to: a token
        reference or the raw value.
      - The **Overview** lists the enabled theme sections, their token counts, and the CSS the
@@ -334,7 +347,7 @@ v-uno-style:c="{ sm: 'red-300', md: 'blue-200' }"
 - **What `designSystem: true` emits by default:** every colour (about 5 KB gzipped of CSS), or
   only an explicit list.
 - **Opacity:** whether `red-300/50` (as `color-mix(in oklab, var(--colors-red-300) 50%, transparent)`)
-  ships in 0.3.0 or later.
+  ships with the rest of phase 2 or later.
 - **The ESLint check:** a new rule or an extension of `no-multiple-v-style`, and whether it
   flags CSS colour names used as raw values by default.
 
@@ -360,7 +373,7 @@ change.
 - **Releases are independent.** `vue-tw-style` can iterate through 0.x without releasing
   `vue-uno-style`.
 - **Both names are accurate.** `vue-uno-style` is already published on npm and stays as it is.
-  `vue-tw-style` was free on 2026-11-21. Following the same pattern, its directive defaults to
+  `vue-tw-style` was still free on npm on 2026-12-19. Following the same pattern, its directive defaults to
   `v-tw-style`, its ESLint rule is `vue-tw-style/no-multiple-v-style`, and its Nuxt config key is
   `vTwStyle`.
 
@@ -368,9 +381,9 @@ change.
 
 | Package | Published | Contents |
 | --- | --- | --- |
-| `packages/core` | no, private | Directive factory, `getStyle`, breakpoints, properties, the ESLint rule factory, the web-types builder, and the DevTools registry, `inspectValue` and tab client. It is engine-neutral through a class-format adapter. |
-| `packages/vue-uno-style` | yes | Core + UnoCSS adapter, `presetVUnoStyle`, the known gap rules, the Nuxt module for `@unocss/nuxt`, and the DevTools server part that checks coverage against the UnoCSS generator. |
-| `packages/vue-tw-style` | yes | Core + Tailwind adapter, the stylesheet fragment builder, its own Nuxt module and DevTools server part. |
+| `packages/core` | no, private | Directive factory, `getStyle`, breakpoints, properties, the source scan, the ESLint rule factory, the web-types builder, and the DevTools registry, `inspectValue` and tab client. It is engine-neutral through a class-format adapter. |
+| `packages/vue-uno-style` | yes | Core + UnoCSS adapter, its default properties, `presetVUnoStyle`, the known gap rules, the Nuxt module for `@unocss/nuxt`, and the DevTools server part that checks coverage against the UnoCSS generator. |
+| `packages/vue-tw-style` | yes | Core + Tailwind adapter, its default properties, the stylesheet fragment builder, its own Nuxt module and DevTools server part. |
 
 The core is bundled into each published package at build time, so only two packages are public
 and a core version can never drift from its adapter. The cost: an app that installs both packages
@@ -378,8 +391,8 @@ ships the directive twice, and no realistic app does that. Publish the core sepa
 third engine or an outside consumer appears. It would then need an engine-neutral name.
 
 The row boundary in [Where the engine coupling lives today](#where-the-engine-coupling-lives-today)
-is the split line. The rows marked "no" and "wording only" move to the core; everything else
-stays with its package.
+is the split line. The rows marked "no" and "wording only" move to the core, and so does
+`core/properties.ts`, without its default list; everything else stays with its package.
 
 ### Verified facts (`tailwindcss` 4.3.5)
 
@@ -388,13 +401,14 @@ stays with its package.
   `bg-(image:--bgi)` behave the same way.
 - **Ambiguous utilities need a type hint.** `text-(--c)` sets `color`, while
   `text-(length:--fs)` sets `font-size`.
-- **The `override` layer does not port.** Tailwind emits utilities into a native
-  `@layer utilities`. A `@layer override` inside a custom variant becomes the sublayer
-  `utilities.override`, which loses to plain utilities.
-- **`@custom-variant o (&&);` works as the override.** It doubles the class
-  (`.o\:p-\(--p\).o\:p-\(--p\)`, specificity 0,2,0), so it beats static utilities, composes with
-  `md:` in either order and keeps media order. The `!` modifier also works, but it beats inline
-  styles too, which UnoCSS's `override` layer does not.
+- **The directive's own layer does not port.** Tailwind emits utilities into a native
+  `@layer utilities`. A layer declared inside a custom variant (measured as `@layer override`)
+  becomes a sublayer, `utilities.override`, which loses to plain utilities.
+- **A doubling custom variant works as the override.** Measured as `@custom-variant o (&&);`,
+  the name `vue-uno-style` used then. It doubles the class (`.o\:p-\(--p\).o\:p-\(--p\)`,
+  specificity 0,2,0), so it beats static utilities, composes with `md:` in either order and keeps
+  media order. The `!` modifier also works, but it beats inline styles too, which the directive's
+  UnoCSS layer does not.
 - **The safelist comes from `@source inline("...")`.** It generates exactly the listed classes.
   Tailwind 4 has no JS-config safelist, and `@source inline` arrived in 4.1, so 4.1 is the floor.
 - **Breakpoints live in CSS** (`--breakpoint-*` in `@theme`), and no stable API reads them from
@@ -417,26 +431,27 @@ stays with its package.
 ### Step 3a: split the repository (`vue-uno-style` patch release, no API change)
 
 1. **Workspace.** Move to `packages/core`, `packages/vue-uno-style` and `packages/vue-tw-style` (an
-   empty shell at this point) in the pnpm workspace. The directive, breakpoint, properties and
+   empty shell at this point) in the pnpm workspace, next to `playground-vite`. The directive, breakpoint, properties and
    ESLint suites move with the core.
 2. **A class-format adapter in the core.** The adapter is `formatClass({ prop, breakpoint, variable, type })`,
    plus `variableName(prop, breakpoint)` and `themeVariable(section, token)` for phase 2's token
    references. Both the directive and the safelist go through it.
    Runtime/safelist parity then holds by construction. `test/parity.test.ts` becomes a contract
-   test every adapter runs. The UnoCSS adapter reproduces today's `o:<bp>:<prop>-$<prop>-<bp>`
+   test every adapter runs. The UnoCSS adapter reproduces today's `vs:<bp>:<prop>-$<prop>-<bp>`
    and phase 2's `--colors-*` references byte for byte.
 3. **Proof of no change.** `vue-uno-style`'s `npm pack` file list, its exports (publint and attw
    already run on build) and `pnpm smoke` must match the last release. The playground keeps
    passing `playground:verify`. `dist/devtools-client.mjs` is served as a file, so it must still
    build without imports once its code comes from the core; `pnpm smoke` already checks that.
 4. **Release tooling.**
-   - `scripts/release.ts` takes a package name and tags per package (`vue-uno-style@0.3.1`,
+   - `scripts/release.ts` takes a package name and tags per package (`vue-uno-style@x.y.z`,
      `vue-tw-style@0.1.0`) instead of `v*`.
    - `release.yml` publishes the tagged package from its directory.
    - Trusted publishing is configured per package in its npm settings. If npm still requires a
      package to exist before a trusted publisher can be added, the first `vue-tw-style` publish
      is a one-off manual publish.
-5. **CI.** Lint, typecheck, unit tests, smoke and `check:docs` run per package.
+5. **CI.** `pnpm check` (lint and type check), unit tests, smoke and `check:docs` run per
+   package.
 
 ### Step 3b: `vue-tw-style` 0.1.0
 
@@ -448,7 +463,7 @@ stays with its package.
    which the Tailwind adapter renders as `text-(color:--...)` and the UnoCSS adapter ignores.
    `resolveProperties`, the ESLint rule's schema and web-types accept it.
 3. **The stylesheet fragment.** `vue-tw-style` turns the configured properties and breakpoints
-   into what Tailwind needs: `@custom-variant o (&&);` plus the `@source inline(...)` safelist.
+   into what Tailwind needs: `@custom-variant vs (&&);` plus the `@source inline(...)` safelist.
    It also ships a small writer for setups that keep the fragment in a file.
 4. **Design-system values.**
    - The Tailwind adapter maps tokens to `--color-red-300`, `--radius-lg`, `--text-lg` and
@@ -471,7 +486,7 @@ stays with its package.
    that mirror `vue-uno-style`'s preset tests:
    - every safelisted class generates CSS;
    - every enabled token's variable exists;
-   - `o:` beats a static utility;
+   - `vs:` beats a static utility;
    - media blocks follow breakpoint order;
    - no generated variable matches a default theme variable.
 
@@ -496,6 +511,9 @@ stays with its package.
   later major version.
 - **A public core:** only if a third engine or an outside consumer appears, and under an
   engine-neutral name.
+- **Default properties** (added to `vue-uno-style` in 0.4.0, after this plan): which Tailwind
+  prefixes `vue-tw-style` knows by default, and how its fragment learns which ones the source
+  sets. `vue-uno-style` scans the source through a UnoCSS extractor.
 
 ### Not planned
 

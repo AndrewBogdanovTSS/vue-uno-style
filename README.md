@@ -108,8 +108,21 @@ What that buys you:
   time. Each screen width shows its own value from the first paint, and
   hydration leaves the element as the server rendered it. Static generation,
   such as `nuxt generate`, works the same way.
+- **No client-side JavaScript needed.** A server-rendered element is styled by
+  its HTML and the stylesheet alone. A page served without JavaScript looks
+  right, and so does a component with lazy hydration (`hydrate-on-visible` in
+  Nuxt, `hydrateOnVisible()` in Vue) before it hydrates. The directive's code
+  runs in the browser only to apply a value that changes there.
+- **HTML you can cache.** The HTML is the same at every screen width: it
+  carries each breakpoint's value, and the media queries pick one. One cached
+  copy per URL serves phones and desktops alike, with no per-device variants.
+  New values need no new CSS, so the stylesheet stays cached as content
+  changes.
 - **Static CSS.** There is no styling engine in the browser. The directive only
   sets classes and CSS variables.
+- **Little work in the browser.** The directive writes an element's classes and
+  variables when it mounts, and again only when the bound value changes, not
+  on every re-render of its component.
 - **Defaults stay in the template.** A value from data overrides the element's
   own utility classes. When the data has no value, the template's class applies:
 
@@ -133,10 +146,6 @@ What that buys you:
 - **An ESLint rule** that catches a second directive on the same element and a
   property that is neither configured nor a default one.
 - **A Nuxt module** that wires them together.
-
-Next on the [roadmap](https://github.com/AndrewBogdanovTSS/vue-uno-style/blob/main/ROADMAP.md):
-`presetWind4`, values taken from your design system (`c: 'red-300'`), and a
-Tailwind CSS 4 version.
 
 See every behaviour live in the [Nuxt playground](https://andrewbogdanovtss.github.io/vue-uno-style/),
 and the setup without Nuxt in the [Vite playground](https://andrewbogdanovtss.github.io/vue-uno-style/vite/).
