@@ -69,6 +69,7 @@
     "check:docs": "tsx scripts/check-docs.ts",
     "playground:install": "pnpm --dir playground install --frozen-lockfile",
     "playground:lint": "pnpm --dir playground lint",
+    "playground:typecheck": "pnpm --dir playground typecheck",
     "playground:generate": "pnpm --dir playground generate",
     "playground:verify": "pnpm --dir playground verify",
     "playground:dev": "pnpm --dir playground dev",

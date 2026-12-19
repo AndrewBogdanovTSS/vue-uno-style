@@ -17,7 +17,9 @@ pnpm playground:dev
 
 After changing the package's source, run `pnpm build` again and restart the dev server.
 
-`pnpm playground:verify` lints the app, lints two fixtures that must fail (two directives on one element, and a blocked property), generates the static site into `playground/.output/public` and checks the generated HTML and CSS.
+`pnpm playground:verify` lints the app, type-checks it, lints two fixtures that must fail (two directives on one element, and a blocked property), generates the static site into `playground/.output/public` and checks the generated HTML and CSS.
+
+`pnpm playground:typecheck` runs `nuxt typecheck` alone: `vue-tsc` over the page, its components and the configs. The Nuxt module declares `v-uno-style` for it, so it checks the values bound to the directive too. `vue-tsc` needs TypeScript 6 (its `@volar/typescript` declares `typescript <7`), so the playground stays on TypeScript 6 while the package is on 7.
 
 ## Base presets
 
