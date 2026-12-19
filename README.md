@@ -134,10 +134,6 @@ What that buys you:
   property that is neither configured nor a default one.
 - **A Nuxt module** that wires them together.
 
-Next on the [roadmap](https://github.com/AndrewBogdanovTSS/vue-uno-style/blob/main/ROADMAP.md):
-`presetWind4`, values taken from your design system (`c: 'red-300'`), and a
-Tailwind CSS 4 version.
-
 See every behaviour live in the [Nuxt playground](https://andrewbogdanovtss.github.io/vue-uno-style/),
 and the setup without Nuxt in the [Vite playground](https://andrewbogdanovtss.github.io/vue-uno-style/vite/).
 
