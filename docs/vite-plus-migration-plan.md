@@ -348,7 +348,14 @@ with all four reported as errors.
 24.0.0 included; timings in findings C2. `release.yml` and `pages.yml` keep `setup-node`: they run
 only on tags and on `main`, and the publish step depends on `setup-node`'s `registry-url`.
 
-Not changed: the playground, formatting (phase 4).
+### The playground
+
+The Nuxt playground runs on Vite+ too: Nuxt builds on `@voidzero-dev/vite-plus-core`, and
+`pnpm lint` runs `vp lint` (Oxlint with a type check) and then ESLint for the Vue templates only,
+which keeps the shipped rule linted through the package export. `scripts/check-lint.mjs` is
+unchanged. Details and what `vp migrate` got wrong there: findings N1 to N6.
+
+Not changed: formatting (phase 4).
 
 ---
 

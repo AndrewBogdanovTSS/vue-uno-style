@@ -19,6 +19,12 @@ After changing the package's source, run `pnpm build` again and restart the dev 
 
 `pnpm playground:verify` lints the app, lints two fixtures that must fail (two directives on one element, and a blocked property), generates the static site into `playground/.output/public` and checks the generated HTML and CSS.
 
+The playground runs on [Vite+](https://viteplus.dev/guide/): Nuxt builds on its Vite
+(`@voidzero-dev/vite-plus-core`), and `pnpm lint` runs two linters. `vp lint` (Oxlint, settings in
+`vite.config.ts`) lints and type-checks the TypeScript, using the types `nuxt prepare` writes to
+`.nuxt/` on install. ESLint (`eslint.config.js`) lints only the Vue templates, with the
+vue-uno-style rule loaded from the package export: Oxlint cannot read Vue templates.
+
 ## Base presets
 
 `PLAYGROUND_PRESET` picks the UnoCSS preset the playground runs on: `mini`, `wind3` (the default, and what Pages deploys) or `wind4`. CI runs `playground:verify` under all three.

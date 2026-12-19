@@ -10,3 +10,10 @@ overrides:
   # tar 8 fixes GHSA-mpg7-vg3p-wc3m, GHSA-343g-5v7x-x325 and related advisories.
   # nft loads node-pre-gyp only to locate native binaries, not to extract archives.
   '@mapbox/node-pre-gyp>tar': ^8.1.9
+  # Vite+ bundles its own Vite build; Nuxt's Vite resolves to it too.
+  vite@*: 'catalog:'
+
+# Written by `vp migrate`.
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1

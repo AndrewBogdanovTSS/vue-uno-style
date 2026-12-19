@@ -30,7 +30,10 @@ and tsrs 7.1.0-rc.5. Done on 2026-12-19.
 6. Expect the speed gain in lint and type check, not in tests or builds (S1).
 7. Pin `vite-plus` and `setup-vp` exactly and treat every Vite+ minor as possibly breaking; minors
    ship about weekly (R1).
-8. Plan to keep ESLint for Vue templates for months, not weeks (R3).
+8. Plan to keep ESLint for Vue templates for months, not weeks (R3). In a Vue or Nuxt app,
+   `vp migrate` deletes ESLint even when it holds template rules; restore it for `.vue` (N1, N3).
+9. Nuxt runs on Vite+ without changes; its type check needs `nuxt prepare` and a
+   `tsconfig.json` that references `.nuxt/` (N2, N5).
 
 ---
 
@@ -225,6 +228,58 @@ Hooks here call `pnpm check` to keep one definition of the flags and avoid the n
 
 ---
 
+## Nuxt app (the playground)
+
+The playground is a Nuxt 4.7.1 app, its own pnpm project, with an ESLint config that runs the
+package's template rule through the package export.
+
+**N1. `vp migrate` removed the template rule with ESLint.** *Observed.* It deleted `eslint` and
+`eslint.config.js`, stripped the `vue-uno-style` plugin and its options from the converted config
+with only a warning, and rewrote `lint` to `vp lint . --ignore-pattern fixtures/`. ESLint was there
+only for a Vue template rule, which Oxlint cannot run (L2). Here a script that lints a failing
+fixture through the ESLint API would have caught the loss; in a project without one it is silent.
+It also kept the now unused Babel packages, added a root `env.d.ts` with a `*.vue` shim (Nuxt
+generates its own types), wrote two identical empty `**/*.vue` overrides, and its formatting pass
+reordered `package.json` keys and requoted `pnpm-workspace.yaml`.
+
+**N2. Nuxt on Vite+ just works.** *Observed.* Nuxt 4.7.1 already used Vite 8.4.0 (Rolldown); the
+`vite@*` override swapped it for `@voidzero-dev/vite-plus-core` 8.4.4001, and Nuxt's banner reads
+"Vite 8.4.4 via Vite+ 8.4.4001". `nuxt generate` and the output checks passed under all three
+UnoCSS presets (builds of 4.0 to 5.4 s, against 6.0 s once before), and `nuxt dev` served
+server-rendered pages within 5 s. `nuxt dev` printed "The css.devSourcemap option is deprecated",
+not checked against the old Vite. `vite.config.ts` in a Nuxt project only holds the Vite+ blocks;
+Nuxt keeps reading `nuxt.config.ts`.
+
+**N3. The split lint setup.** *Observed, working:* `eslint.config.js` keeps only a `**/*.vue` block
+(`vue-eslint-parser`, Babel for `<script setup lang="ts">`, the template rule), run as
+`eslint app`; `vite.config.ts` has `lint` with Oxlint's `vue` plugin for everything else; and
+`pnpm lint` is `vp lint --deny-warnings && pnpm lint:vue`. A planted `.vue` file with two
+directives and a `debugger` statement was caught by ESLint and Oxlint respectively.
+
+**N4. Oxlint does not report unused bindings in `<script setup>`.** *Observed:* an unused `const`
+in a `.vue` `<script setup>` was not reported, while the same in a `.ts` file was. *Inferred:*
+Oxlint cannot see the template, so it cannot tell whether the template uses a binding. In Vue
+projects keep `no-unused-vars` for `.vue` on the ESLint side (with `eslint-plugin-vue`).
+
+**N5. Type-checking a Nuxt app.** *Observed:*
+- Without a `tsconfig.json`, `vp lint` with `typeCheck` failed on `defineNuxtConfig` (TS2304). The
+  standard Nuxt 4 `tsconfig.json` (`"files": []` and references to `.nuxt/tsconfig.app.json`,
+  `server`, `shared` and `node`) fixed it.
+- `.nuxt/` must exist first: `postinstall: "nuxt prepare"`. pnpm skips `postinstall` when the
+  install is already up to date, so run `nuxt prepare` by hand once after adding it.
+- A type error in a `.ts` file was reported, one in a `.vue` `<script setup>` was not: `.vue` files
+  are not type-checked yet ([oxc#30721](https://github.com/oxc-project/oxc/issues/30721) phase 1).
+  Keep `nuxt typecheck` (vue-tsc) where `.vue` type checking matters.
+
+**N6. tsrs checks files that `tsc -b` skips.** *Observed.* `uno.config.ts` belongs to none of
+Nuxt's generated projects. `tsc -b` does not check it at all (a planted error in a root `.ts` file
+passed); tsrs checks every file it lints, with default settings for such files, and reported
+TS2591 for `node:process`. The fix: `@types/node` (missing from the playground, a real gap) and
+`/// <reference types="node" />` in the file. Expect a first run in a large app to surface errors
+in files `tsc` never looked at.
+
+---
+
 ## CI (`voidzero-dev/setup-vp`)
 
 **C1. One step replaces three.** *Observed.* `voidzero-dev/setup-vp@v1.23.1` with `node-version`
@@ -350,7 +405,7 @@ for monorepos that keep per-package lint rules.
 ## Not covered yet
 
 - Vite Task caching across CI runs, `cache-toolchain`, and the publish workflow on `setup-vp`.
-- A Nuxt or Vite app on `@voidzero-dev/vite-plus-core`, with ESLint kept only for Vue templates.
+- A plain Vite app driven by `vp dev`, `vp build` and `vp preview` (Nuxt uses its own CLI).
 - Migrating from Prettier and from Husky / lint-staged (this repository had neither).
 - A monorepo: `vp run` task graph, workspace `vp pack`, root lint with `overrides`.
 - Scale: lint and type-check time and memory on a large code base; Vitest browser mode.
