@@ -355,6 +355,13 @@ The Nuxt playground runs on Vite+ too: Nuxt builds on `@voidzero-dev/vite-plus-c
 which keeps the shipped rule linted through the package export. `scripts/check-lint.mjs` is
 unchanged. Details and what `vp migrate` got wrong there: findings N1 to N6.
 
+### A second playground on plain Vite
+
+`playground-vite/`, created with `vp create`, is the README's "Vue and UnoCSS without Nuxt"
+setup and the repository's first pnpm workspace member. `vp run playground-vite#verify` builds
+the package, then tests, type-checks (`vue-tsc`), builds and checks the app, cached; CI runs it
+in its own job. Findings V1 to V5.
+
 Not changed: formatting (phase 4).
 
 ---

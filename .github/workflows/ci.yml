@@ -66,6 +66,18 @@ jobs:
       - run: pnpm playground:install
       - run: pnpm playground:verify
 
+  # The plain Vite app: `verify` (playground-vite/vite.config.ts) builds the package, then tests,
+  # type-checks, builds and checks the app.
+  playground-vite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.23.1
+        with:
+          node-version: '26'
+          cache: true
+      - run: pnpm exec vp run playground-vite#verify
+
   # `verify` covers presetWind3, the playground's default and what Pages deploys. This runs the
   # same playground under the other base presets the package supports.
   playground-presets:

@@ -20,8 +20,8 @@ export default defineConfig({
     env: {
       builtin: true
     },
-    // The playground is its own pnpm project with its own ESLint setup: it lints the shipped
-    // ESLint rule against real `.vue` files, which Oxlint cannot do.
+    // The Nuxt playground is its own pnpm project with its own lint setup, which also lints the
+    // shipped ESLint rule against real `.vue` files.
     ignorePatterns: ['dist/**', 'playground/**'],
     options: {
       reportUnusedDisableDirectives: 'error',
@@ -98,6 +98,13 @@ export default defineConfig({
       'vite-plus/prefer-vite-plus-imports': 'error'
     },
     overrides: [
+      {
+        // The plain Vite app: a workspace member, linted and type-checked from here.
+        // vue-tsc (its `build` script) type-checks its .vue files, which tsrs cannot read.
+        files: ['playground-vite/**'],
+        plugins: ['vue'],
+        env: { browser: true }
+      },
       {
         // TypeScript reports undefined names itself (TS2304), and `typeCheck` runs it.
         // `no-unused-vars` stays on: Oxlint reads TypeScript natively, so type-only uses count.

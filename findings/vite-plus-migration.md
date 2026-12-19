@@ -34,6 +34,8 @@ and tsrs 7.1.0-rc.5. Done on 2026-12-19.
    `vp migrate` deletes ESLint even when it holds template rules; restore it for `.vue` (N1, N3).
 9. Nuxt runs on Vite+ without changes; its type check needs `nuxt prepare` and a
    `tsconfig.json` that references `.nuxt/` (N2, N5).
+10. Type-check `.vue` files with `vue-tsc` on TypeScript 6, next to tsrs on TypeScript 7 (V4).
+11. In `run.tasks`, two `dependsOn` entries run in parallel: chain tasks that share files (V3).
 
 ---
 
@@ -60,7 +62,8 @@ delete the override line.
 
 **M4. It added a `*.vue` module shim to a library with no `.vue` files.** *Observed.*
 `src/env.d.ts` with `declare module '*.vue'`, inside the directory that gets built. Delete it in
-projects that do not import `.vue` files from TypeScript.
+projects that do not import `.vue` files from TypeScript. In a Vue app, keep it: it is what lets
+tsrs, which cannot read `.vue` files, type-check the `.ts` files that import them (V4).
 
 **M5. It dropped `reportUnusedDisableDirectives`.** *Observed.* ESLint's
 `linterOptions.reportUnusedDisableDirectives: 'error'` was not carried over and nothing said so.
@@ -280,6 +283,58 @@ in files `tsc` never looked at.
 
 ---
 
+## Plain Vite app and workspace (`playground-vite`)
+
+A second playground: the README's "Vue and UnoCSS without Nuxt" setup as a Vue app, a member of
+the repository's pnpm workspace that depends on the package through `workspace:*`.
+
+**V1. `vp create` inside an existing project.** *Observed.*
+`vp create vite:application --directory playground-vite --no-interactive -- --template vue-ts`
+scaffolded the app with `create-vite` and added `packages: [playground-vite]` to the root
+`pnpm-workspace.yaml`, turning a single package into a workspace without asking. The app's
+`vite.config.ts` imports `defineConfig` and `lazyPlugins` from `vite-plus`, its scripts use
+`vp dev`, `vp build` and `vp preview`, and its `vite` dependency points at the catalog.
+
+**V2. One config file for Vite, Vitest and tasks.** *Observed.* The app's `vite.config.ts` holds
+its plugins (`@vitejs/plugin-vue`, `unocss/vite`), a `test` block (jsdom) and `run.tasks`. Its lint
+and type-check settings come from the root config, as the Vite+ docs recommend; an `overrides`
+entry for `playground-vite/**` adds Oxlint's `vue` plugin and browser globals. Root `vp check`
+then lint- and type-checks the member too (58 files instead of 49).
+
+**V3. Task graph and cache.** *Observed:*
+- `vp run playground-vite#verify` ran the package's `build` script, the app's tests, `vue-tsc`, the
+  app build and a CSS check, in dependency order, across the two packages.
+- Two entries in one `dependsOn` run **in parallel**. With
+  `dependsOn: ['vue-uno-style#build', 'test']`, the tests loaded the package while `vp pack`
+  (`clean: true`) was emptying `dist/`; they failed, and `vp run` then killed the build
+  (exit 137). Two earlier runs had passed by luck. Chain instead: `test` depends on the build,
+  `verify` on `test`.
+- Tasks in `run.tasks` are cached; `package.json` scripts are not (`⊘ cache disabled`). With
+  nothing changed, the build and the CSS check replayed from the cache. A task name cannot also be
+  a script name, so `test` moved from `package.json` into `run.tasks`.
+- A cache miss names its cause, for example
+  `○ cache miss: 'playground-vite/vue-uno-style.properties.ts' modified` and
+  `'index-CYkuGtt3.css' removed from 'playground-vite/dist/assets'`. Each step of an `&&` chain is
+  cached on its own.
+
+**V4. Type-checking `.vue` needs `vue-tsc` on TypeScript 6.** *Observed:*
+- The `vue-ts` template pins `typescript ~6.0.3` and `vue-tsc`. vue-tsc's `@volar/typescript`
+  declares `typescript <7`. Once `vue-tsc` was in the workspace, pnpm attached it as an optional
+  peer of `@voidzero-dev/vite-plus-core` at the root too, and `pnpm install` warns of an unmet
+  `typescript <7` peer there (the root is on 7.1.2). It does not fail the install.
+- A type error in a `.vue` `<script setup>`: `vue-tsc -b` reported it, tsrs did not (L3, N5).
+- tsrs could not resolve `import App from './App.vue'` without the `declare module '*.vue'` shim,
+  and could not resolve it from a test file outside the tsconfig's `include`.
+- So a Vue workspace runs two TypeScript versions: 7 for tsrs and the rest, 6 for `vue-tsc`. A
+  Renovate rule keeps the app's `typescript` below 7.
+
+**V5. Vite 8 writes media queries in range syntax.** *Observed.* The built CSS has
+`@media (width>=1024px)` where UnoCSS generated `(min-width: 1024px)`: Vite 8's CSS minifier
+rewrites it. Range syntax needs Safari 16.4 or newer; an app that supports older browsers should
+check its CSS build target. This is Vite 8, not Vite+ specifically.
+
+---
+
 ## CI (`voidzero-dev/setup-vp`)
 
 **C1. One step replaces three.** *Observed.* `voidzero-dev/setup-vp@v1.23.1` with `node-version`
@@ -405,7 +460,7 @@ for monorepos that keep per-package lint rules.
 ## Not covered yet
 
 - Vite Task caching across CI runs, `cache-toolchain`, and the publish workflow on `setup-vp`.
-- A plain Vite app driven by `vp dev`, `vp build` and `vp preview` (Nuxt uses its own CLI).
+- `vp dev` in daily use, and Vitest browser mode.
 - Migrating from Prettier and from Husky / lint-staged (this repository had neither).
-- A monorepo: `vp run` task graph, workspace `vp pack`, root lint with `overrides`.
+- A real monorepo: several published packages, workspace `vp pack`, remote caching.
 - Scale: lint and type-check time and memory on a large code base; Vitest browser mode.

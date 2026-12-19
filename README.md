@@ -808,6 +808,11 @@ the staged files (`vp staged`), `pre-push` runs `pnpm check` and
 Vite+ will not replace: run `git config --unset core.hooksPath`, then
 `pnpm install`.
 
+`playground-vite/` is the [Vue and UnoCSS without Nuxt](#vue-and-unocss-without-nuxt)
+setup as a plain Vite app, a member of the pnpm workspace:
+`pnpm exec vp run playground-vite#verify` builds the package, then tests,
+type-checks, builds and checks the app.
+
 `playground/` is a Nuxt app using every entry, including the built-in `bgi` and `bgv`
 properties, and is deployed to GitHub Pages from `main`. `pnpm release` bumps, tags and pushes; the tag starts the release
 workflow, which publishes through npm trusted publishing (OIDC, no token) with

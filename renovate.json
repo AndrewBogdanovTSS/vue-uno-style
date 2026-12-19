@@ -9,5 +9,17 @@
   "lockFileMaintenance": {
     "enabled": true
   },
-  "osvVulnerabilityAlerts": true
+  "osvVulnerabilityAlerts": true,
+  "packageRules": [
+    {
+      "description": "vue-tsc type-checks playground-vite's .vue files, and its @volar/typescript declares typescript <7",
+      "matchFileNames": [
+        "playground-vite/package.json"
+      ],
+      "matchPackageNames": [
+        "typescript"
+      ],
+      "allowedVersions": "<7"
+    }
+  ]
 }
