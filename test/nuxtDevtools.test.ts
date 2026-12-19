@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nuxt/kit', () => ({
   addPluginTemplate: vi.fn(),
+  addTypeTemplate: vi.fn(),
   addVitePlugin: vi.fn(),
   defineNuxtModule: vi.fn((definition) => definition),
   hasNuxtModule: vi.fn(() => true),

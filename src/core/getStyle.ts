@@ -11,10 +11,11 @@ export type CamelCaseProperty<P extends string> = P extends `${infer Head}-${inf
   ? `${Head}${Capitalize<CamelCaseProperty<Tail>>}`
   : P
 /**
- * Responsive values per property. Narrow `P` to the configured property names for type safety;
- * each one is accepted in its camelCase spelling too.
+ * Values per property: responsive (`{ sm: '1rem' }`) or a single value for every breakpoint
+ * (`'1rem'`). Narrow `P` to the configured property names for type safety; each one is accepted in
+ * its camelCase spelling too.
  */
-export type ResponsiveStyles<P extends string = string> = Partial<Record<P | CamelCaseProperty<P>, Responsive>>
+export type ResponsiveStyles<P extends string = string> = Partial<Record<P | CamelCaseProperty<P>, Responsive | StyleValue | false>>
 
 export interface StyleResult {
   classes: string
@@ -51,13 +52,18 @@ export const styleEntries = <T>(config: Record<string, T>): [string, T][] => {
  *
  * A camelCase key or argument names its kebab-case prefix: `objectPosition` sets `object-position`.
  * When both spellings set a value, the later one wins.
+ *
+ * A single value (`'1rem'`, `{ sm: '1rem' }`) needs `arg`, the property it sets; without one, a
+ * value that is not an object of properties gives nothing.
  */
 export const getStyle = (
-  config: Responsive | ResponsiveStyles,
+  config: Responsive | ResponsiveStyles | StyleValue | false,
   breakpoints: ResolvedBreakpoints,
   arg?: string,
   properties?: ResolvedProperties
 ): StyleResult => {
+  // Without an argument only an object names properties; a string would spread into its characters
+  if (!arg && !isObject(config)) return { classes: '', style: {} }
   const given = (arg ? { [arg]: config } : config) as Record<string, Responsive | undefined>
 
   const result = styleEntries(given).reduce<{

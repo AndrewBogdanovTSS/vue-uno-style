@@ -1,5 +1,5 @@
 import type { UserConfig } from 'unocss'
-import { addPluginTemplate, hasNuxtModule } from '@nuxt/kit'
+import { addPluginTemplate, addTypeTemplate, hasNuxtModule } from '@nuxt/kit'
 import { createGenerator, presetWind3 } from 'unocss'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { basePresets } from './fixtures/presets'
@@ -8,6 +8,7 @@ const warn = vi.fn()
 
 vi.mock('@nuxt/kit', () => ({
   addPluginTemplate: vi.fn(),
+  addTypeTemplate: vi.fn(),
   addVitePlugin: vi.fn(),
   defineNuxtModule: vi.fn((definition) => definition),
   hasNuxtModule: vi.fn(() => true),
@@ -88,6 +89,7 @@ const setupModule = async (
 describe('vue-uno-style Nuxt module', () => {
   beforeEach(() => {
     vi.mocked(addPluginTemplate).mockReset()
+    vi.mocked(addTypeTemplate).mockReset()
     vi.mocked(hasNuxtModule).mockReset()
     vi.mocked(hasNuxtModule).mockReturnValue(true)
     vi.mocked(writeWebTypes).mockReset()
@@ -348,5 +350,34 @@ describe('vue-uno-style Nuxt module', () => {
 
     await expect(hooks.get('modules:done')?.())
       .rejects.toThrow('requires @unocss/nuxt')
+  })
+
+  describe('directive types', () => {
+    const typeContents = () => {
+      const template = vi.mocked(addTypeTemplate).mock.calls.at(-1)?.[0]
+      if (!template) throw new Error('Expected a type template')
+      expect(template.filename).toBe('types/vue-uno-style.d.ts')
+      return template.getContents?.({} as never)
+    }
+
+    it('declares the directive in GlobalDirectives under its template name', async () => {
+      await setupModule({})
+      expect(await typeContents()).toBe(`declare module 'vue' {
+  interface GlobalDirectives {
+    "vUnoStyle": import('vue-uno-style').VUnoStyleDirective
+  }
+}
+
+export {}
+`)
+    })
+
+    it('follows directiveName', async () => {
+      await setupModule({ directiveName: 'style' })
+      expect(await typeContents()).toContain('"vStyle": ')
+
+      await setupModule({ directiveName: 'my-uno-style' })
+      expect(await typeContents()).toContain('"vMyUnoStyle": ')
+    })
   })
 })

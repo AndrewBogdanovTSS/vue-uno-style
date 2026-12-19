@@ -445,7 +445,9 @@ export default defineNuxtConfig({
 ```
 
 The module adds the preset, reads breakpoints from the UnoCSS theme (or
-`breakpoints`, when given) and registers the directive.
+`breakpoints`, when given) and registers the directive. It also declares the
+directive in Vue's `GlobalDirectives`, under your `directiveName`, so
+`vue-tsc` and `nuxt typecheck` check the values you bind to it.
 
 ### Nuxt DevTools
 
@@ -548,6 +550,21 @@ app.directive('uno-style', createVUnoStyle({
 Passing `properties` to the directive applies their formats and warns in
 development about a property that is neither configured nor a default one. Pass
 `[]` when you configure none: the directive then still knows the defaults.
+
+A directive registered with `app.directive()` is unknown to type checkers
+until you declare it. Declare it under the name a template uses, `vUnoStyle`
+for `v-uno-style`, and `vue-tsc` checks the values you bind to it:
+
+```ts
+// src/env.d.ts
+import type { VUnoStyleDirective } from 'vue-uno-style'
+
+declare module 'vue' {
+  interface GlobalDirectives {
+    vUnoStyle: VUnoStyleDirective
+  }
+}
+```
 
 ## Usage
 

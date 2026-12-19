@@ -8,7 +8,18 @@ import { getStyle } from './core/getStyle'
 import { isEmptyValue } from './core/getStyleProps'
 import { resolveProperties } from './core/properties'
 
-export type VUnoStyleValue = Responsive | ResponsiveStyles
+/**
+ * The value of `v-uno-style`: an object of properties, or, with an argument
+ * (`v-uno-style:p`), one property's value. That is responsive (`{ sm: '1rem' }`) or a single
+ * value for every breakpoint (`'1rem'`); `false` sets nothing, so `condition && value` type-checks.
+ */
+export type VUnoStyleValue = Responsive | ResponsiveStyles | StyleValue | false
+
+/**
+ * The directive's type, for registering it globally in the types: see the README. It also takes
+ * `null` and `undefined`, which set nothing, so an optional prop can be bound as it is.
+ */
+export type VUnoStyleDirective = ObjectDirective<HTMLElement, VUnoStyleValue | null | undefined>
 
 export interface VUnoStyleOptions extends ResolveBreakpointsOptions {
   /**
@@ -106,7 +117,7 @@ const splitClasses = (classes: string) => classes ? classes.split(' ') : []
 /**
  * Creates a v-uno-style directive for a known breakpoint configuration.
  */
-export const createVUnoStyle = (options: VUnoStyleOptions): ObjectDirective<HTMLElement, VUnoStyleValue> => {
+export const createVUnoStyle = (options: VUnoStyleOptions): VUnoStyleDirective => {
   const context: DirectiveContext = {
     breakpoints: resolveBreakpoints(options),
     properties: options.properties
@@ -177,14 +188,14 @@ export const createVUnoStyle = (options: VUnoStyleOptions): ObjectDirective<HTML
     render(el, vnode, binding)
   }
 
-  const directive: ObjectDirective<HTMLElement, VUnoStyleValue> & MarkedDirective = {
+  const directive: VUnoStyleDirective & MarkedDirective = {
     // `_el` is positional only - these two hooks write into the vnode props
     // rather than the element, so Vue owns the class/style patching.
     created: (_el, binding, vnode) => inject(vnode, binding),
     beforeMount: (el, binding, vnode) => render(el, vnode, binding),
     beforeUpdate: (_el, binding, vnode) => inject(vnode, binding),
     updated: (el, binding, vnode) => updated(el, binding, vnode),
-    getSSRProps({ arg, value }: DirectiveBinding<VUnoStyleValue>) {
+    getSSRProps({ arg, value }: Binding) {
       if (isEmptyValue(value)) return
       const { classes, style } = getStyle(value, context.breakpoints, arg, context.properties)
 
