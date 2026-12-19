@@ -7,9 +7,11 @@
 import { strict as assert } from 'node:assert'
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 
-const assets = join(fileURLToPath(new URL('..', import.meta.url)), 'dist', 'assets')
+const dist = join(fileURLToPath(new URL('..', import.meta.url)), 'dist')
+const assets = join(dist, 'assets')
 const css = readdirSync(assets)
   .filter((file) => file.endsWith('.css'))
   .map((file) => readFileSync(join(assets, file), 'utf8'))
@@ -32,3 +34,14 @@ for (const [what, declaration] of expectations) {
 const lgQuery = String.raw`@media \((?:min-width:\s?|width>=)1024px\)\{[^@]*margin-top:var\(--mt-lg\)`
 assert.match(css, new RegExp(lgQuery), 'the lg rule is not inside the lg media query')
 console.log('PASS  the lg rule sits inside the 1024px media query')
+
+// The page must load its script and CSS under the base it is served from (PLAYGROUND_VITE_BASE in
+// the Pages workflow), or the deployed app is blank.
+const base = process.env.PLAYGROUND_VITE_BASE ?? '/'
+const html = readFileSync(join(dist, 'index.html'), 'utf8')
+for (const kind of ['script', 'stylesheet']) {
+  const pattern = kind === 'script' ? /<script[^>]+src="([^"]+)"/ : /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/
+  const url = pattern.exec(html)?.[1]
+  assert.ok(url?.startsWith(`${base}assets/`), `the page's ${kind} is not under ${base}assets/: ${url}`)
+  console.log(`PASS  the page loads its ${kind} from ${base}assets/`)
+}

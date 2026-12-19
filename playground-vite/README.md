@@ -7,8 +7,11 @@ Nuxt module and every behaviour of the directive; this app covers only what diff
 
 It was created with `vp create vite:application` (template `vue-ts`) and runs on
 [Vite+](https://viteplus.dev/guide/). It is the one member of the repository's pnpm workspace and
-uses the package through `workspace:*`, so it runs against the local build in `../dist`. It is not
-deployed.
+uses the package through `workspace:*`, so it runs against the local build in `../dist`.
+
+Live: https://andrewbogdanovtss.github.io/vue-uno-style/vite/. The Pages workflow builds it with
+`PLAYGROUND_VITE_BASE=/vue-uno-style/vite/` (the `base` in `vite.config.ts`) and serves it from the
+`vite/` folder of the Nuxt playground's site.
 
 ## Run it
 
@@ -55,7 +58,8 @@ changed, a second run replays their output, and a cache miss names the file that
 `color:var(--c)` and `color:var(--c-md)` from static values, `padding:var(--p)` from the argument
 form, and `margin-top:var(--mt)` and `margin-top:var(--mt-lg)` from the CMS data, the last inside
 the 1024px media query. Vite 8's CSS minifier writes that query as `(width>=1024px)`, so the check
-accepts both forms.
+accepts both forms. It also checks that `index.html` loads its script and CSS from under
+`PLAYGROUND_VITE_BASE` (default `/`), so a wrong base never deploys a blank page.
 
 Two type checkers cover the app:
 
@@ -67,4 +71,5 @@ Two type checkers cover the app:
   cannot read `.vue` files, so `src/env.d.ts` types their imports.
 
 CI runs the `playground-vite` job (`vp run playground-vite#verify`) and, in the `build` job,
-`pnpm check` after `pnpm build`.
+`pnpm check` after `pnpm build`. The Pages workflow runs `vp build` and `check-build.mjs` again
+under the Pages base.

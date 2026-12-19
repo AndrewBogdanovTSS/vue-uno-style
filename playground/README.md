@@ -2,7 +2,7 @@
 
 A Nuxt app that uses `vue-uno-style` the way a project would, through its Nuxt module. One page shows every behaviour of the directive, each next to the markup and the output it produced. CI builds it to check the published package, and GitHub Pages serves it.
 
-Live: https://andrewbogdanovtss.github.io/vue-uno-style/. [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) deploys it on every push to `main`. The Pages build sets `NUXT_APP_BASE_URL=/vue-uno-style/` and the `github_pages` Nitro preset, and runs the SSR checks under that base before uploading.
+Live: https://andrewbogdanovtss.github.io/vue-uno-style/. [`.github/workflows/pages.yml`](../.github/workflows/pages.yml) deploys it on every push to `main`, with the [Vite playground](../playground-vite) at https://andrewbogdanovtss.github.io/vue-uno-style/vite/. The Pages build sets `NUXT_APP_BASE_URL=/vue-uno-style/` and the `github_pages` Nitro preset, and runs the SSR checks under that base before uploading.
 
 ## Run it
 
