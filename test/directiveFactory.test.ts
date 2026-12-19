@@ -105,14 +105,14 @@ describe('createVUnoStyle', () => {
    * breakpoints, so every hook writes the same combined result.
    */
   it('composes bindings from separate factories on one vnode, each with its own breakpoints', () => {
-    const canvasLike = createVUnoStyle({ breakpoints: { sm: 0, md: 768 } })
+    const zeroBased = createVUnoStyle({ breakpoints: { sm: 0, md: 768 } })
     const custom = createVUnoStyle({ breakpoints: { mobile: 0, desktop: '64rem' } })
-    const first = { dir: canvasLike, arg: 'c', value: { sm: 'red', md: 'green' } }
+    const first = { dir: zeroBased, arg: 'c', value: { sm: 'red', md: 'green' } }
     const second = { dir: custom, arg: 'bg', value: { mobile: 'blue', desktop: 'navy' } }
     const node = { props: { class: 'existing' }, dirs: [first, second] } as unknown as VNode<any, HTMLElement>
     const element = document.createElement('div')
 
-    canvasLike.created!(element, first as never, node, null as never)
+    zeroBased.created!(element, first as never, node, null as never)
     custom.created!(element, second as never, node, null as never)
 
     expect(node.props!.class).toBe('existing vs:c-$c vs:md:c-$c-md vs:bg-$bg vs:desktop:bg-$bg-desktop')
@@ -123,7 +123,7 @@ describe('createVUnoStyle', () => {
       '--bg-desktop': 'navy'
     })
 
-    canvasLike.beforeMount!(element, first as never, node, null)
+    zeroBased.beforeMount!(element, first as never, node, null)
     custom.beforeMount!(element, second as never, node, null)
 
     expect(element.className).toBe('vs:c-$c vs:md:c-$c-md vs:bg-$bg vs:desktop:bg-$bg-desktop')

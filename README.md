@@ -832,7 +832,10 @@ setup as a plain Vite app, a member of the pnpm workspace:
 type-checks, builds and checks the app.
 
 `playground/` is a Nuxt app using every entry, including the built-in `bgi` and `bgv`
-properties, and is deployed to GitHub Pages from `main`. `pnpm release` bumps, tags and pushes; the tag starts the release
+properties, and is deployed to GitHub Pages from `main`. Each playground's README
+describes what it shows and checks.
+
+`pnpm release` bumps, tags and pushes; the tag starts the release
 workflow, which publishes through npm trusted publishing (OIDC, no token) with
 provenance.
 

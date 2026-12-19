@@ -18,7 +18,7 @@ import { getVarsClasses } from '../src/core/varsClasses'
 /** Short, dashed and multi-segment names, the shapes a consumer list can contain. */
 const properties = ['c', 'bg', 'p', 'gap-x', 'aspect-ratio', 'object-position']
 
-const canvasLike = resolveBreakpoints({ breakpoints: { sm: 0, md: 768, lg: 1024 } })
+const zeroBased = resolveBreakpoints({ breakpoints: { sm: 0, md: 768, lg: 1024 } })
 const stockLike = resolveBreakpoints({
   breakpoints: { sm: '640px', md: '768px', lg: '1024px' },
   baseBreakpoint: 'sm'
@@ -26,7 +26,7 @@ const stockLike = resolveBreakpoints({
 
 describe('runtime and safelist class parity', () => {
   describe.each([
-    ['zero-valued base', canvasLike],
+    ['zero-valued base', zeroBased],
     ['explicit base', stockLike]
   ])('%s', (_label, breakpoints) => {
     // A distinct value per breakpoint, so the adjacent-duplicate filter in
