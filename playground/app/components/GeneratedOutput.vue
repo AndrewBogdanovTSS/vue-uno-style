@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Responsive, ResponsiveStyles } from 'vue-uno-style'
+import type { VUnoStyleValue } from 'vue-uno-style'
 import { getStyle, resolveBreakpoints, resolveProperties } from 'vue-uno-style'
 import { breakpoints, properties } from '~~/config/vue-uno-style.ts'
 
@@ -8,14 +8,14 @@ import { breakpoints, properties } from '~~/config/vue-uno-style.ts'
  * playground's breakpoints and properties.
  */
 const props = defineProps<{
-  value: Responsive | ResponsiveStyles | undefined
+  value: VUnoStyleValue | undefined
   arg?: string
 }>()
 
 const resolvedBreakpoints = resolveBreakpoints({ breakpoints })
 const resolvedProperties = resolveProperties(properties)
 
-const output = computed(() => props.value
+const output = computed(() => props.value !== undefined
   ? getStyle(props.value, resolvedBreakpoints, props.arg, resolvedProperties)
   : { classes: '', style: {} })
 </script>

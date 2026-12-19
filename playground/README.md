@@ -17,13 +17,16 @@ pnpm playground:dev
 
 After changing the package's source, run `pnpm build` again and restart the dev server.
 
-`pnpm playground:verify` lints the app, lints two fixtures that must fail (two directives on one element, and a blocked property), generates the static site into `playground/.output/public` and checks the generated HTML and CSS.
+`pnpm playground:verify` lints the app, type-checks it, lints two fixtures that must fail (two directives on one element, and a blocked property), generates the static site into `playground/.output/public` and checks the generated HTML and CSS.
+
+`pnpm playground:typecheck` runs `nuxt typecheck` alone: `vue-tsc` over the page, its components and the configs. The Nuxt module declares `v-uno-style` for it, so it checks the values bound to the directive too. `vue-tsc` needs TypeScript 6 (its `@volar/typescript` declares `typescript <7`), so the playground stays on TypeScript 6 while the package is on 7.
 
 The playground runs on [Vite+](https://viteplus.dev/guide/): Nuxt builds on its Vite
 (`@voidzero-dev/vite-plus-core`), and `pnpm lint` runs two linters. `vp lint` (Oxlint, settings in
 `vite.config.ts`) lints and type-checks the TypeScript, using the types `nuxt prepare` writes to
 `.nuxt/` on install. ESLint (`eslint.config.js`) lints only the Vue templates, with the
-vue-uno-style rule loaded from the package export: Oxlint cannot read Vue templates.
+vue-uno-style rule loaded from the package export: Oxlint cannot read Vue templates. Its type check
+cannot read `.vue` files either, which is why `pnpm typecheck` (`nuxt typecheck`) stays.
 
 ## Base presets
 

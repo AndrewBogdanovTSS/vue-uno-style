@@ -277,6 +277,10 @@ projects keep `no-unused-vars` for `.vue` on the ESLint side (with `eslint-plugi
 - A type error in a `.ts` file was reported, one in a `.vue` `<script setup>` was not: `.vue` files
   are not type-checked yet ([oxc#30721](https://github.com/oxc-project/oxc/issues/30721) phase 1).
   Keep `nuxt typecheck` (vue-tsc) where `.vue` type checking matters.
+- So the playground runs both: `vp lint` (tsrs, TypeScript 7) in `pnpm lint`, and `nuxt typecheck`
+  (vue-tsc on TypeScript `~6.0.3`) in `pnpm typecheck`, which `verify` and CI run. The second came
+  from `main` (#49) and merged without changes to the Vite+ setup; the `tsconfig.json` both need is
+  the same file. One Renovate rule keeps `typescript` below 7 in both playgrounds.
 
 **N6. tsrs checks files that `tsc -b` skips.** *Observed.* `uno.config.ts` belongs to none of
 Nuxt's generated projects. `tsc -b` does not check it at all (a planted error in a root `.ts` file
@@ -359,7 +363,11 @@ check with `tsc -b --runExternalCode` (without the flag: `TS18068`). Results:
   misspelled `v-uno-stile`. The directive registered with `app.directive()` needs a
   `GlobalDirectives` declaration (`declare module 'vue'`), or every `v-uno-style` is `TS2339`.
 - Once declared, both checkers found a type gap in the package: `VUnoStyleValue` has no scalar, so
-  the README's `v-uno-style:p="'1rem'"` is `TS2322` although it works at runtime.
+  the README's `v-uno-style:p="'1rem'"` is `TS2322` although it works at runtime. Fixed in #49,
+  which also has the Nuxt module declare the directive; `playground-vite` declares it in
+  `src/vue-uno-style.d.ts`, the README's snippet. A separate file: `env.d.ts` holds the
+  `declare module '*.vue'` shim, which must stay in a global script, and the declaration needs an
+  `import`, which makes a file a module.
 - The mapper is alpha and runs external code from npm during the type check, and the stable Vue
   tooling (`vue-tsc` 3.4.3, `@volar/typescript` peer `typescript <7`) still needs TypeScript 6. The
   app keeps `vue-tsc` until the mapper is stable.

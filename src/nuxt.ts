@@ -4,7 +4,7 @@ import type { PresetVUnoStyleOptions } from './preset'
 import type { UnocssNuxtOptions } from '@unocss/nuxt'
 import type { UserConfig } from 'unocss'
 import { resolve } from 'node:path'
-import { addPluginTemplate, addVitePlugin, defineNuxtModule, hasNuxtModule, useLogger } from '@nuxt/kit'
+import { addPluginTemplate, addTypeTemplate, addVitePlugin, defineNuxtModule, hasNuxtModule, useLogger } from '@nuxt/kit'
 import { loadConfig } from '@unocss/config'
 import { createGenerator } from 'unocss'
 import { resolveBreakpoints } from './core/breakpoints'
@@ -46,6 +46,23 @@ const version = () => typeof __PACKAGE_VERSION__ === 'string' ? __PACKAGE_VERSIO
  * completion, so it is logged rather than thrown - `node_modules` can be read-only (Docker, Nix)
  * or absent (Yarn PnP).
  */
+/**
+ * Declares the registered directive in Vue's `GlobalDirectives`, under the name a template's
+ * `v-uno-style` resolves to (`vUnoStyle`), so type checkers know it and check its values.
+ */
+const renderDirectiveTypes = (directiveName: string) => {
+  const key = `v${directiveName.replace(/(?:^|-)(\w)/g, (_, letter: string) => letter.toUpperCase())}`
+
+  return `declare module 'vue' {
+  interface GlobalDirectives {
+    ${JSON.stringify(key)}: import('vue-uno-style').VUnoStyleDirective
+  }
+}
+
+export {}
+`
+}
+
 const syncWebTypes = (directiveName: string, properties: string[]): WebTypesStatus => {
   const file = packageWebTypesPath()
   const contents = serializeWebTypes(createWebTypes({
@@ -212,6 +229,11 @@ export default defineNuxtModule<VUnoStyleNuxtModuleOptions>({
     })
     const { known } = resolvedProperties
     const directiveName = options.directiveName ?? DEFAULT_DIRECTIVE_NAME
+
+    addTypeTemplate({
+      filename: 'types/vue-uno-style.d.ts',
+      getContents: () => renderDirectiveTypes(directiveName)
+    })
 
     const webTypes: WebTypesStatus = options.webTypes !== false
       ? syncWebTypes(directiveName, known)
