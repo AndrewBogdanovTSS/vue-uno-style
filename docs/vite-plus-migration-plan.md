@@ -341,6 +341,13 @@ with all four reported as errors.
   Node 24.0.0), `pnpm install` installing the dispatcher, and the full local suite. CI runs only on
   pull requests and `main`, so the workflow change is not yet exercised.
 
+### CI on setup-vp
+
+`ci.yml` sets up each job with `voidzero-dev/setup-vp@v1.23.1` (`cache: true`) in place of
+`pnpm/action-setup`, `actions/setup-node` and `pnpm install`. Green on PR #48, all jobs, Node
+24.0.0 included; timings in findings C2. `release.yml` and `pages.yml` keep `setup-node`: they run
+only on tags and on `main`, and the publish step depends on `setup-node`'s `registry-url`.
+
 Not changed: the playground, formatting (phase 4).
 
 ---

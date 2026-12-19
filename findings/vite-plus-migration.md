@@ -28,6 +28,9 @@ and tsrs 7.1.0-rc.5. Done on 2026-12-19.
    type-checks them with the wrong setup (L6).
 5. Before enabling Vite+ hooks, unset any non-Husky `core.hooksPath` in every clone (H1).
 6. Expect the speed gain in lint and type check, not in tests or builds (S1).
+7. Pin `vite-plus` and `setup-vp` exactly and treat every Vite+ minor as possibly breaking; minors
+   ship about weekly (R1).
+8. Plan to keep ESLint for Vue templates for months, not weeks (R3).
 
 ---
 
@@ -222,6 +225,47 @@ Hooks here call `pnpm check` to keep one definition of the flags and avoid the n
 
 ---
 
+## CI (`voidzero-dev/setup-vp`)
+
+**C1. One step replaces three.** *Observed.* `voidzero-dev/setup-vp@v1.23.1` with `node-version`
+and `cache: true` replaced `pnpm/action-setup`, `actions/setup-node` and
+`pnpm install --frozen-lockfile` in four jobs. It installs Vite+, the requested Node, and the
+pnpm from `packageManager`, then runs `vp install`; later `pnpm ...` steps work unchanged through
+its shims. *Docs:* pin an exact version: "The `v1` tag no longer receives updates". `vp migrate`
+pins the release its Vite+ version knows (`v1.23.1` for 1.11.1).
+
+**C2. Timing: a small gain at best.** *Observed,* one run each on PR #48, same code:
+
+| Job | Before | With setup-vp |
+|---|---|---|
+| build | 21 s | 16 s |
+| verify | 27 s | 21 s |
+| playground-presets (mini) | 25 s | 19 s |
+| playground-presets (wind4) | 20 s | 21 s |
+| test (26) | 22 s | 20 s |
+| test (24) | 17 s | 20 s |
+| test (24.0.0) | 24 s | 18 s |
+| Sum | 156 s | 135 s |
+
+Setup took 6 to 9 s against 9 to 11 s for the three old steps. *Inferred:* single runs on shared
+runners are noisy; read this as "no slower".
+
+**C3. The installer is fetched at run time.** *Observed.* The action downloads
+`https://raw.githubusercontent.com/voidzero-dev/vite-plus/v1.11.1/packages/cli/install.sh` with
+`curl` and runs it, then downloads Node through `vp env use`. Self-hosted runners behind an
+allowlist need `raw.githubusercontent.com`, the npm registry and the Node download host.
+
+**C4. Old Node versions get a separate runtime.** *Observed.* For `node-version: 24.0.0` the log
+says "Requested Node.js 24.0.0 does not support this Vite+ release; using a separate installation
+runtime", and tests then run on 24.0.0 and pass. `vp install` warns that six packages want
+`^22.22.2 || ^24.15.0 || >=26.0.0` (`@voidzero-dev/vite-plus-core` among them), without failing.
+
+**C5. Not tried yet.** `cache-toolchain` (needs exact Vite+ and Node versions), Vite Task caching
+across runs (experimental), and the publish workflow: `release.yml` still uses `setup-node` with
+`registry-url` for npm trusted publishing, which a pull request cannot exercise.
+
+---
+
 ## Measurements
 
 One run each, 4 CPUs, Node 22.23.5, warm caches; differences under about half a second are noise.
@@ -241,9 +285,71 @@ One run each, 4 CPUs, Node 22.23.5, warm caches; differences under about half a 
 
 ---
 
+## Roadmap: what to prepare for
+
+Checked on 2026-12-19 against the `vite-plus` releases, its `rfcs/` folder, Oxc issues and npm.
+VoidZero's blog and viteplus.dev were not reachable from the environment used, so announcements
+made only there are missing.
+
+**R1. Weekly minors, and minors break things.** *Observed:* 1.0.0 shipped on 2026-09-28; 1.11.1 is
+the 14th release since, with a minor about every 6 to 11 days
+([npm](https://www.npmjs.com/package/vite-plus?activeTab=versions)). 1.9.0 had a breaking section:
+fewer environment variables reach cached tasks, `tsgo` declaration builds need TypeScript 7.1+,
+Rolldown 1.3 removed parallel plugins and made module namespace objects non-extensible
+([release](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.9.0)). There is no public
+roadmap issue or milestone; the RFC statuses lag behind what shipped. Prepare: exact pins (a pnpm
+catalog), Renovate's `group:vitePlus` with a release-age delay, read each release's breaking
+section, and upgrade with `vp migrate`, which moves `vite-plus`, the core alias and the Vitest pin
+together.
+
+**R2. Config is read statically now.** *Observed in release notes:* since 1.10.0, `vp check`,
+`vp pack`, `vp run` and `vp staged` read their settings without running Vite plugin hooks, and
+since 1.11.1 `vp check`, `vp fmt` and `vp lint` read literal `lint` and `fmt` blocks without running
+`vite.config.ts` ([1.10.0](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.10.0),
+[1.11.1](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.11.1)). Prepare: keep `lint`,
+`fmt` and `staged` as literal objects; do not build them from plugins or computed code.
+
+**R3. Vue template linting is not close.** *Observed:*
+[oxc#30721](https://github.com/oxc-project/oxc/issues/30721) is in progress with no date. Phase 1
+lets type-aware rules and type checks see `.vue` files through content mappers, behind a flag that
+Oxlint 1.98 does not have yet; phase 2 would run `eslint-plugin-vue` rules, and on 2026-12-09 the
+assignee wrote that "whether this direction will be approved by the maintainers is still unclear".
+Prepare: a split setup in Vue projects, ESLint with `eslint-plugin-vue` for templates and Oxlint
+for the rest.
+
+**R4. tsrs is now stable.** *Observed:* `tsrs` 7.1.0 reached npm `latest` on 2026-12-18, after
+Vite+ 1.11.1 (which bundles 7.1.0-rc.5) ([npm](https://www.npmjs.com/package/tsrs)). *Inferred:*
+the next Vite+ release likely bundles it, which weakens T3's release-candidate caveat; still
+compare with `tsc` on a large code base first.
+
+**R5. Experimental pieces.** *Observed:* remote caching for `vp run` (CI only, "sharing with
+developer machines is not supported yet"), GitHub Actions caching of Vite Task results, and
+declarations generated by tsrs without `typescript` in `vp pack`
+([1.9.0](https://github.com/voidzero-dev/vite-plus/releases/tag/v1.9.0)). Prepare: do not build CI
+speed plans on them yet.
+
+**R6. Registry mirrors in project `.npmrc`.** *Observed in release notes:* 1.11.1, a security
+release, says "If you set a registry mirror only in a project's `.npmrc`, move it to `~/.npmrc` or
+set `NPM_CONFIG_REGISTRY`." Prepare: projects behind a private registry check this before
+upgrading.
+
+**R7. Node floor.** *Observed:* `vite-plus` declares `^22.18.0 || ^24.11.0 || >=26.0.0`, its core
+and `jsdom` 31.3 want `^24.15.0` (C4). Prepare: move development and CI to Node 24.15+ or 26.
+
+**R8. Licence and cost.** *Observed:* MIT, with no paid tier or commercial-only feature in the
+README or release notes; remote caching has a self-hosted reference server
+([README](https://github.com/voidzero-dev/vite-plus)). No telemetry is mentioned in the docs
+shipped in the npm package, and the word does not occur in its `dist/`.
+
+**R9. Open proposals worth watching.** Nested lint and format configs (Vite+ currently disables
+them; [discussions](https://github.com/voidzero-dev/vite-plus/discussions), #2669), which matters
+for monorepos that keep per-package lint rules.
+
+---
+
 ## Not covered yet
 
-- CI on `voidzero-dev/setup-vp`, and Vite Task caching across CI runs.
+- Vite Task caching across CI runs, `cache-toolchain`, and the publish workflow on `setup-vp`.
 - A Nuxt or Vite app on `@voidzero-dev/vite-plus-core`, with ESLint kept only for Vue templates.
 - Migrating from Prettier and from Husky / lint-staged (this repository had neither).
 - A monorepo: `vp run` task graph, workspace `vp pack`, root lint with `overrides`.
