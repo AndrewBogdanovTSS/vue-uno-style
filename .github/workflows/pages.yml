@@ -39,10 +39,11 @@ jobs:
       # Checks the deployed output under the same base path, so a broken base never ships.
       - run: pnpm --dir playground verify:ssr
       # The plain Vite playground under PLAYGROUND_VITE_BASE, checked the same way, then placed in
-      # the Nuxt site's vite/ folder
+      # the Nuxt site's vite/ folder. That folder must not exist yet: `cp -r` would put the build
+      # inside it, at vite/dist/, and the page at vite/ would not be the Vite playground.
       - run: pnpm --filter playground-vite exec vp build
       - run: node playground-vite/scripts/check-build.mjs
-      - run: cp -r playground-vite/dist playground/.output/public/vite
+      - run: test ! -e playground/.output/public/vite && cp -r playground-vite/dist playground/.output/public/vite
       - uses: actions/upload-pages-artifact@v5
         with:
           path: playground/.output/public
