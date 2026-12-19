@@ -10,7 +10,7 @@ const render = () => mount(App, {
 
 describe('the plain Vite setup', () => {
   it('writes classes and variables for static values', () => {
-    const article = render().get('article')
+    const article = render().get('[data-demo="static"]')
 
     expect(article.classes()).toEqual(expect.arrayContaining(['vs:c-$c', 'vs:md:c-$c-md']))
     expect(article.attributes('style')).toContain('--c: #111827')
@@ -18,9 +18,9 @@ describe('the plain Vite setup', () => {
   })
 
   it('writes classes and variables for CMS data', () => {
-    const section = render().get('section')
+    const block = render().get('[data-demo="cms"]')
 
-    expect(section.classes()).toEqual(expect.arrayContaining(['vs:mt-$mt', 'vs:lg:mt-$mt-lg']))
-    expect(section.attributes('style')).toContain('--mt-lg: 2rem')
+    expect(block.classes()).toEqual(expect.arrayContaining(['vs:mt-$mt', 'vs:lg:mt-$mt-lg']))
+    expect(block.attributes('style')).toContain('--mt-lg: 2rem')
   })
 })

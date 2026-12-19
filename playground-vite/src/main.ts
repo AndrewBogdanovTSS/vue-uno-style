@@ -1,4 +1,5 @@
 import 'virtual:uno.css'
+import './style.css'
 import { createApp } from 'vue'
 import { createVUnoStyle } from 'vue-uno-style'
 import App from './App.vue'

@@ -35,7 +35,8 @@ the package's source. `pnpm --filter playground-vite preview` serves the built a
 | `vue-uno-style.properties.ts` | The properties (`c`, `bg`, `p`, `mt`) and breakpoints (`sm: 0`, `md`, `lg`), in one file. Without Nuxt nothing passes them along, so the preset and the directive must both import them: two different lists would safelist one set and warn about another. |
 | `uno.config.ts` | `presetWind3()` and `presetVUnoStyle({ properties, breakpoints })`. |
 | `src/main.ts` | Registers the directive with `createVUnoStyle({ properties, breakpoints })`, and loads `virtual:uno.css`. |
-| `src/App.vue` | The README's static values (an object and the argument form `v-uno-style:p`), and a section styled by CMS data. |
+| `src/App.vue` | The page, in the Nuxt playground's look: the README's static values (an object and the argument form `v-uno-style:p`), a block styled by CMS data, the setup files, and under each demo the classes and variables the directive wrote, read back from the element. The breakpoint ruler under the title is coloured by the directive itself. |
+| `src/style.css` | The Nuxt playground's design tokens, Outfit and Inter, and dark mode from the system. It sets no property that a demo element takes from the directive, which it would outrank. |
 | `src/cms.ts` | Stands in for a CMS response: `mt` appears in no template, so only `properties` gives it CSS. |
 | `src/vue-uno-style.d.ts` | Declares the directive in Vue's `GlobalDirectives`, the README's snippet. Without it `vue-tsc` does not know `v-uno-style` and checks none of its values. The Nuxt module writes this declaration for a Nuxt app. |
 | `src/env.d.ts` | `vite/client` types, and a `declare module '*.vue'` shim for tsrs (below). It stays separate from the declaration above: the shim needs a global script, and the declaration's `import` would make the file a module. |
