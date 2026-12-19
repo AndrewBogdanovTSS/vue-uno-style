@@ -21,8 +21,8 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+      # Lint and type check in one pass (Oxlint + tsrs)
+      - run: pnpm check
       - run: pnpm build
       - run: pnpm test:unit
       - run: pnpm smoke

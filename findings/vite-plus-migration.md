@@ -1,0 +1,250 @@
+# Vite+ migration findings
+
+What moving this repository to Vite+ taught, written for migrating other projects. The migration
+itself is planned and logged in [`docs/vite-plus-migration-plan.md`](../docs/vite-plus-migration-plan.md);
+this file keeps only what transfers.
+
+**Context.** `vue-uno-style`: a small TypeScript library (a Vue directive, a UnoCSS preset, an
+ESLint plugin, a Nuxt module), about 50 linted files, 467 unit tests, pnpm 12, TypeScript 7, a
+Nuxt playground as a separate pnpm project. Before: ESLint 10 with the Babel parser, `tsc`,
+Vitest 5.1.2, tsdown 0.23.9, tsx, a `.githooks/pre-push` hook installed by hand.
+After: `vite-plus` 1.11.1, which pins Oxlint 1.98.0, Oxfmt 0.83.0, Vitest 5.1.2, tsdown 0.23.10
+and tsrs 7.1.0-rc.5. Done on 2026-12-19.
+
+**Evidence labels.** *Observed*: seen in this repository, by a command run here.
+*Docs*: stated by the Vite+ docs shipped in the `vite-plus` npm package (`docs/guide/*.md`).
+*Inferred*: a conclusion from the two, not tested directly.
+
+---
+
+## Summary for the next migration
+
+1. Run `vp migrate` on a scratch copy first and treat its output as a draft (M1 to M10).
+2. After migrating, check that the lint gate can still fail: plant an unused variable, a `switch`
+   fallthrough, a type error and an unused disable comment, and expect a non-zero exit (L1).
+3. Oxlint does not lint Vue templates. Any ESLint rule that needs `vue-eslint-parser` must stay on
+   ESLint (L2).
+4. Exclude nested projects (apps, playgrounds, examples) in `lint.ignorePatterns`, or `vp check`
+   type-checks them with the wrong setup (L6).
+5. Before enabling Vite+ hooks, unset any non-Husky `core.hooksPath` in every clone (H1).
+6. Expect the speed gain in lint and type check, not in tests or builds (S1).
+
+---
+
+## `vp migrate`
+
+**M1. It fails when the ESLint config imports TypeScript through extensionless paths.** *Observed.*
+`@oxlint/migrate` loads `eslint.config.js` with plain Node. This config imported
+`./src/eslint.ts`, which imports `./core/properties`, and the run stopped with
+`ERR_MODULE_NOT_FOUND`. Run it with a TypeScript loader:
+`NODE_OPTIONS="--import tsx" npx --package=vite-plus vp migrate ...`.
+
+**M2. It rewrote a path-based ESLint script wrongly.** *Observed.* The script
+`tsx ./node_modules/eslint/bin/eslint.js src test ...` became `vpx ./node_modules/eslint/bin/eslint.js ...`:
+still ESLint, while the migration deleted its config. Only `tsx` was rewritten, not the ESLint
+call. *Inferred:* script rewriting matches the `eslint` command name, not a path to its binary.
+Check every `lint` script by hand.
+
+**M3. It disabled `no-unused-vars` for TypeScript.** *Observed.* The ESLint config turned
+`no-undef` and `no-unused-vars` off for `**/*.ts` (needed with the Babel parser). The migration
+copied both into a `**/*.ts` override. The Vite+ docs say not to do this: Oxlint aliases
+`typescript/no-unused-vars` to the core rule, so the override turns off unused-variable checks for
+all TypeScript. Oxlint parses TypeScript itself, so type-only uses count; keep the rule on and
+delete the override line.
+
+**M4. It added a `*.vue` module shim to a library with no `.vue` files.** *Observed.*
+`src/env.d.ts` with `declare module '*.vue'`, inside the directory that gets built. Delete it in
+projects that do not import `.vue` files from TypeScript.
+
+**M5. It dropped `reportUnusedDisableDirectives`.** *Observed.* ESLint's
+`linterOptions.reportUnusedDisableDirectives: 'error'` was not carried over and nothing said so.
+The Oxlint 1.98 equivalent is `lint.options.reportUnusedDisableDirectives: 'error'` (from Oxlint's
+`configuration_schema.json`); with it, a stale `// oxlint-disable-next-line` is an error.
+
+**M6. It writes `correctness: 'warn'`.** *Observed.* It lists every converted rule explicitly as
+`'error'`, so those still fail the build, but the rest of Oxlint's `correctness` category only
+warns, and warnings exit 0. *Docs:* this is Oxlint's default. Run lint with `--deny-warnings` (or
+set the category to `'error'`).
+
+**M7. Three rules were skipped as unsupported.** *Observed.* `comma-dangle` (stylistic; a formatter
+job now), `no-dupe-args` and `no-octal` (strict mode covers both). It prints the list; read it.
+
+**M8. It leaves `tsdown.config.ts` and `vitest.config.ts` in place.** *Observed.* It rewrites their
+imports (`vite-plus/pack`, `vite-plus`) and wires the tsdown config in as `pack: tsdownConfig`,
+and prints a note to merge by hand. Moving both into `vite.config.ts` is manual.
+
+**M9. It strips JS plugins it cannot resolve.** *Observed.* The ESLint config loaded the package's
+own plugin from source; the migration removed it from `lint.jsPlugins` with a warning, since no
+installed package matched.
+
+**M10. It changes files outside lint.** *Observed.* A pnpm `catalog` with `vite-plus`, an override
+`vite@*: 'catalog:'` pointing every `vite` to `@voidzero-dev/vite-plus-core`, `group:vitePlus` in
+`renovate.json`, `.vitest/` in `.gitignore`, and test imports from `vitest` rewritten to
+`vite-plus/test` (19 files, imports only). It also starts a formatting pass at the end. Here that
+pass failed (the `tsx` loader from M1 had just been uninstalled), so nothing was reformatted.
+*Inferred:* where it succeeds, the migration diff also contains a full reformat; decide on Oxfmt
+(F1) before migrating, or commit the reformat separately.
+
+**M11. It left the nested project alone.** *Observed.* The playground has its own
+`pnpm-workspace.yaml` and lockfile and is not a member of the root workspace; nothing in it changed.
+*Docs:* in a real monorepo, the migration also removes ESLint configs and dependencies across all
+workspace members, and must run from the workspace root.
+
+What worked: the rule conversion itself (62 rules, severities kept), the dependency removal
+(`@eslint/js`, `tsdown`, `tsx`, `vitest`), and keeping `eslint` and `vue-eslint-parser`, which the
+package's own tests import.
+
+---
+
+## Lint (Oxlint)
+
+**L1. Prove the gate fails.** *Observed.* After the migration, a planted file with an unused
+variable, a `switch` fallthrough, a type error and an unused disable comment produced six errors
+and exit 1 under `vp lint --deny-warnings`. Without `--deny-warnings`, anything reported only as a
+warning would pass (M6).
+
+**L2. Oxlint cannot run ESLint rules that need the Vue template.** *Observed.* An ESLint rule loaded
+as an Oxlint JS plugin on a `.vue` file receives only the `<script>` block, and
+`context.sourceCode.parserServices` is an empty object, so `defineTemplateBodyVisitor` from
+`vue-eslint-parser` is missing. A rule that returns early in that case (like this package's) runs
+and reports nothing, with no warning. Upstream: "Custom file formats and parsers (e.g. Svelte, Vue,
+Angular) are not supported"
+([oxc discussion #20245](https://github.com/oxc-project/oxc/discussions/20245)); template linting
+is planned in [oxc issue #30721](https://github.com/oxc-project/oxc/issues/30721), open as of
+2026-12-19. For projects using `eslint-plugin-vue` template rules: keep ESLint for `.vue`
+templates next to Oxlint.
+
+**L3. Type-aware rules work on TypeScript 7.** *Observed.* `typescript-eslint` does not support
+TypeScript 7; Oxlint's type-aware rules (`lint.options.typeAware`) do. On this code base they
+reported four warnings and no bug:
+
+| Rule | Finding | Verdict |
+|---|---|---|
+| `unicorn/no-useless-fallback-in-spread` | `...(x ?? {})` | Correct; fixed |
+| `typescript/no-base-to-string` | `String(value ?? '')` on `unknown` | Intended; disabled on the line |
+| `typescript/no-implied-eval` | `new Function(...)` in a test | Intended; disabled on the line |
+
+The value is preventive, for example `typescript/no-floating-promises` on async code.
+
+**L4. Disable comments.** *Observed.* `// oxlint-disable-next-line typescript/no-base-to-string`
+works; with `reportUnusedDisableDirectives` on, a disable comment that suppresses nothing is an
+error.
+
+**L5. Some ESLint autofixes do not exist in Oxlint.** *Observed.* `no-extra-boolean-cast` is
+reported but `vp lint --fix` does not fix it; ESLint's rule is autofixable. `no-debugger` has no
+safe fix either. A pre-commit hook with `--fix` therefore blocks on these instead of fixing them.
+
+**L6. `vp lint` and `vp check` with no paths cover the whole working directory.** *Observed.* With
+type checking on, `vp check` failed on the Nuxt playground (Nuxt auto-imports, a `link:`
+dependency). `lint.ignorePatterns: ['playground/**']` fixed it; it also excludes the directory from
+type checking.
+
+**L7. Nothing to configure for TypeScript parsing.** *Observed.* The Babel parser and its three
+packages went away; `no-undef` stays off for `**/*.ts` only, since TypeScript reports undefined
+names itself.
+
+---
+
+## Type checking (tsrs)
+
+**T1. tsrs matched `tsc` exactly on a planted set.** *Observed.* 13 type errors of 12 kinds across
+`src`, `test` and `scripts`: TS2307, TS2322, TS7006, TS18048, TS2552, TS2345, TS4114, TS2561,
+TS6133 (local and parameter), TS2355. `tsc --noEmit` (TypeScript 7) and
+`vp check --no-fmt --no-lint` (tsrs 7.1.0-rc.5) reported the same codes at the same file, line and
+column. tsrs took 0.45 to 0.6 s against 0.7 to 0.9 s for `tsc`, three runs each.
+
+**T2. One command for lint and types.** *Observed.* With `lint.options.typeAware` and `typeCheck`
+on, `vp lint` and `vp check` type-check too: `vp check --deny-warnings` ran lint and types over 49
+files in about 0.5 s. `vp check --no-lint` (with formatting off) is a type check alone.
+
+**T3. Caveat.** *Inferred.* 13 errors is a small sample and tsrs is a release candidate. This
+repository dropped `tsc` from CI and hooks on that evidence; a larger project should compare both
+on its own code for a while before doing the same.
+
+---
+
+## Tests, build and scripts
+
+**B1. `vp pack` reproduced the tsdown build byte for byte.** *Observed.* The tsdown config moved
+into `pack` unchanged; `dist/` matched the old build (bundled tsdown 0.23.10 against 0.23.9).
+tsdown's `publint` and `attw` options still work; keep `publint` and `@arethetypeswrong/core` as
+dependencies, tsdown loads them.
+
+**B2. `vp test` is the same Vitest.** *Observed.* Same version (5.1.2), same 467 tests, similar
+time. *Docs:* `vp test` runs once by default; watch mode is `vp test watch`.
+
+**B3. `vpx` replaces `tsx` for scripts.** *Observed.* Scripts that import TypeScript through
+extensionless paths ran unchanged under `vpx`.
+
+**B4. Node versions.** *Observed.* `vite-plus` declares `^22.18.0 || ^24.11.0 || >=26.0.0`, yet
+`vp test` passed on Node 24.0.0, and pnpm does not enforce `engines`. A CI matrix with an older
+24.x kept working.
+
+---
+
+## Formatting (Oxfmt)
+
+**F1. Adopting Oxfmt in a code base without a formatter rewrites most of it.** *Observed.* With
+default options, all 49 files in `src`, `test` and `scripts` would change. Even with
+`semi: false`, `singleQuote: true`, `trailingComma: 'none'` and `printWidth: 110`, 20 of 23 files
+in `src` changed (about 1,400 diff lines): Oxfmt is Prettier-compatible and does not keep
+`}` / `else` on separate lines or leading operators in wrapped expressions. This repository set
+`check: { fmt: false }`. *Docs:* Oxfmt defaults differ from Prettier's (`printWidth` 100,
+`sortPackageJson` true). A project already on Prettier converts with `vp fmt --migrate=prettier`;
+not tested here.
+
+---
+
+## Git hooks
+
+**H1. Vite+ never takes over a non-Husky `core.hooksPath`.** *Observed.* In a clone where
+`core.hooksPath` was `.githooks` (set by the old `pnpm hooks:install`), `vp config` and
+`vp hooks enable` both printed `core.hooksPath is already set to ".githooks", skipping` and exited
+0, even after `.githooks/` was deleted. `--replace-husky` did not apply either; it only handles
+Husky. So after the migration those clones run no hooks at all, silently. Fix once per clone:
+`git config --unset core.hooksPath`, then `pnpm install` (or `vp config`). Tell the team.
+
+**H2. The dispatcher.** *Observed.* `vp config` writes `.vite-hooks/_/` with its own `.gitignore`
+(nothing to add to the root one), points `core.hooksPath` at it, and puts `node_modules/.bin` on
+`PATH` for hook scripts, so hooks can call `vp` directly. Project hooks are plain `sh -e` scripts in
+`.vite-hooks/` (`pre-commit`, `pre-push`) and are committed. `prepare: "vp config"` installs them on
+every `pnpm install`. `VP_GIT_HOOKS=0` skips them.
+
+**H3. `vp staged` is lint-staged 17 inside Vite+.** *Observed.* Rules live in the `staged` block of
+`vite.config.ts`. On a failing task it reverts to the original state and the commit stops. Test a
+hook without committing: `git hook run pre-commit`. *Docs:* it requires Node 22.22.1+ or 24.11.0+
+and Git 2.32+. *Observed:* it still ran on Node 24.0.0 here, in one simple case.
+
+**H4. A script named like a built-in adds noise.** *Observed.* With a `check` script in
+`package.json`, every direct `vp check` prints
+``note: You are running `vp check` as a Vite+ built-in command. If you meant to run the check npm script, use `vpr check` instead.``
+Hooks here call `pnpm check` to keep one definition of the flags and avoid the note.
+
+---
+
+## Measurements
+
+One run each, 4 CPUs, Node 22.23.5, warm caches; differences under about half a second are noise.
+
+| | Before | After |
+|---|---|---|
+| Lint | 2.41 s (ESLint through `tsx`) | 0.73 s (`vp lint`, with type-aware rules and type check) |
+| Type check | 0.90 s (`tsc`) | 0.45 to 0.6 s (tsrs), or inside the lint run |
+| Lint and type check, one command | n/a | about 0.5 s (`vp check`) |
+| Build | 1.78 s | 2.10 s, identical output |
+| Unit tests | 3.06 s | 3.1 to 3.95 s, same Vitest |
+| Direct devDependencies | 21 | 15 |
+| CI job, `main` | 16 to 28 s, mostly setup steps | not yet measured |
+
+**S1.** *Inferred.* On a small code base the only real gain is lint plus type check (about 3.3 s to
+0.5 s), felt in hooks. Tests and builds use the same engines underneath.
+
+---
+
+## Not covered yet
+
+- CI on `voidzero-dev/setup-vp`, and Vite Task caching across CI runs.
+- A Nuxt or Vite app on `@voidzero-dev/vite-plus-core`, with ESLint kept only for Vue templates.
+- Migrating from Prettier and from Husky / lint-staged (this repository had neither).
+- A monorepo: `vp run` task graph, workspace `vp pack`, root lint with `overrides`.
+- Scale: lint and type-check time and memory on a large code base; Vitest browser mode.

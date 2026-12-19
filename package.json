@@ -60,11 +60,12 @@
   ],
   "scripts": {
     "build": "vp pack && vpx scripts/build-web-types.ts",
-    "lint": "vp lint --deny-warnings src test scripts vite.config.ts",
+    "check": "vp check --deny-warnings",
+    "lint": "vp lint --deny-warnings",
     "test": "pnpm run build && vp test",
     "test:unit": "vp test",
     "test:watch": "vp test watch",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "vp check --no-lint",
     "smoke": "node scripts/smoke.mjs",
     "check:docs": "vpx scripts/check-docs.ts",
     "playground:install": "pnpm --dir playground install --frozen-lockfile",
@@ -73,9 +74,9 @@
     "playground:verify": "pnpm --dir playground verify",
     "playground:dev": "pnpm --dir playground dev",
     "scan": "pnpm audit --registry=https://registry.npmjs.org",
-    "hooks:install": "git config core.hooksPath .githooks",
     "prepublishOnly": "pnpm run build",
-    "release": "vpx scripts/release.ts"
+    "release": "vpx scripts/release.ts",
+    "prepare": "vp config"
   },
   "publishConfig": {
     "access": "public",

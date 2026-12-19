@@ -16,8 +16,8 @@ jobs:
           node-version: '26'
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm typecheck
+      # Lint and type check in one pass (Oxlint + tsrs)
+      - run: pnpm check
       - run: pnpm build
       - uses: actions/upload-artifact@v7
         with:

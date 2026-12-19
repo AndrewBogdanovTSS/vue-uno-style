@@ -1,0 +1,3 @@
+# Lints and type-checks the staged files, applying safe lint fixes. Installed by `vp config`
+# (the `prepare` script). Skip once with VP_GIT_HOOKS=0.
+vp staged

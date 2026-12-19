@@ -107,6 +107,11 @@ export default defineConfig({
     ]
   },
 
+  // `vp staged`, run by .vite-hooks/pre-commit: lint with safe fixes, then type-check
+  staged: {
+    '*.{js,mjs,ts}': 'vp check --fix --deny-warnings'
+  },
+
   test: {
     environment: 'node',
     include: ['test/**/*.test.ts']

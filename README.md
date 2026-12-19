@@ -786,8 +786,7 @@ module wires both for you.
 
 ```bash
 pnpm install
-pnpm lint
-pnpm typecheck
+pnpm check
 pnpm test:unit
 pnpm build
 pnpm smoke
@@ -798,8 +797,16 @@ pnpm playground:install && pnpm playground:verify
 The toolchain is [Vite+](https://viteplus.dev/guide/), configured in
 `vite.config.ts`: `vp lint` (Oxlint, with type-aware rules and a type check),
 `vp test` (Vitest), `vp pack` (tsdown) and `vpx` for the TypeScript scripts.
-ESLint stays a dev dependency for the rule's tests, `pnpm smoke` and the
-playground.
+`pnpm check` lints and type-checks in one pass; `pnpm lint` and `pnpm typecheck`
+run one half each. ESLint stays a dev dependency for the rule's tests,
+`pnpm smoke` and the playground.
+
+`pnpm install` installs the Git hooks through `vp config`: `pre-commit` checks
+the staged files (`vp staged`), `pre-push` runs `pnpm check` and
+`pnpm check:docs`. `VP_GIT_HOOKS=0` skips them. A clone that used the old
+`pnpm hooks:install` still has `core.hooksPath` set to `.githooks`, which
+Vite+ will not replace: run `git config --unset core.hooksPath`, then
+`pnpm install`.
 
 `playground/` is a Nuxt app using every entry, including the built-in `bgi` and `bgv`
 properties, and is deployed to GitHub Pages from `main`. `pnpm release` bumps, tags and pushes; the tag starts the release

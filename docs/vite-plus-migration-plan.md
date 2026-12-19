@@ -1,7 +1,9 @@
 # Migrating from ESLint to Vite+: plan
 
-Status as of 2026-12-19: **phases 1, 2 and 5 are done** on branch `c/hopeful-brahmagupta-dfo84x`
-(section 8); phases 3 and 4 and the follow-ups in section 5 are open. A trial run of `vp migrate`
+Status as of 2026-12-19: **phases 1, 2, 3 and 5 and the Git hooks are done** on branch
+`c/hopeful-brahmagupta-dfo84x` (section 8); phase 4 and the follow-ups in section 5 are open. The
+migration doubles as a pilot for larger projects; what transfers is collected in
+[`findings/vite-plus-migration.md`](../findings/vite-plus-migration.md). A trial run of `vp migrate`
 on a scratch copy of `main` (`fb01ef1`) informed phase 1 and section 7; the numbers in section 7
 come from it.
 
@@ -60,7 +62,7 @@ This matches upstream:
 | Build | `tsdown` 0.23.7, `tsdown.config.ts` | `vp pack`, `pack` block (bundled tsdown 0.23.10) |
 | TS scripts | `tsx scripts/*.ts` | `vpx scripts/*.ts` |
 | Format | none | Optional, phase 4 |
-| Git hooks | `.githooks/pre-push` via `core.hooksPath` | Unchanged |
+| Git hooks | `.githooks/pre-push` via `core.hooksPath`, installed by hand | `.vite-hooks/` (`pre-commit` with `vp staged`, `pre-push`), installed by `vp config` |
 
 Only the first row is what "move off ESLint" strictly needs. Rows 3 to 5 are what "move to Vite+"
 means; they are phase 2 and can ship separately.
@@ -321,8 +323,25 @@ CI matrix stays), `smoke`, `check:docs` and `playground:verify`. A planted file 
 variable, a `switch` fallthrough, a type error and an unused disable comment fails `pnpm lint`
 with all four reported as errors.
 
-Not changed: CI workflows (they call the same pnpm scripts), the `.githooks/pre-push` hook,
-`pnpm typecheck` (`tsc` stays the type-check gate until phase 3), the playground.
+### Phase 3 and the Git hooks
+
+- **Phase 3.** tsrs reported the same 13 planted type errors as `tsc`, at the same positions
+  (findings T1), so `tsc` is no longer run. `pnpm check` (`vp check --deny-warnings`) lints and
+  type-checks in one pass; `pnpm lint` (`vp lint --deny-warnings`) and `pnpm typecheck`
+  (`vp check --no-lint`) remain for one half each. CI (`ci.yml`, `release.yml`) runs `pnpm check`
+  instead of `pnpm lint` and `pnpm typecheck`. `typescript` stays: `vp pack` generates
+  declarations with it.
+- **Hooks.** `.githooks/` and `hooks:install` are gone. `prepare: "vp config"` installs the
+  dispatcher on `pnpm install`. `.vite-hooks/pre-commit` runs `vp staged`, whose `staged` block
+  runs `vp check --fix --deny-warnings` on staged `js`, `mjs` and `ts` files.
+  `.vite-hooks/pre-push` runs `pnpm check` and `pnpm check:docs`, as the old hook ran
+  `typecheck` and `check:docs`. A clone that ran `hooks:install` must unset `core.hooksPath` once
+  (findings H1); README's Development section says so.
+- Checked: both hooks through `git hook run` (a blocking error, a clean commit, and `pre-commit` on
+  Node 24.0.0), `pnpm install` installing the dispatcher, and the full local suite. CI runs only on
+  pull requests and `main`, so the workflow change is not yet exercised.
+
+Not changed: the playground, formatting (phase 4).
 
 ---
 
