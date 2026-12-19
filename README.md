@@ -108,10 +108,11 @@ What that buys you:
   time. Each screen width shows its own value from the first paint, and
   hydration leaves the element as the server rendered it. Static generation,
   such as `nuxt generate`, works the same way.
-- **Deferred hydration, or none.** The element is styled before any JavaScript
-  runs, so a component with lazy hydration (`hydrate-on-visible` in Nuxt,
-  `hydrateOnVisible()` in Vue) looks right before it hydrates, and a page
-  served without JavaScript looks right too.
+- **No client-side JavaScript needed.** A server-rendered element is styled by
+  its HTML and the stylesheet alone. A page served without JavaScript looks
+  right, and so does a component with lazy hydration (`hydrate-on-visible` in
+  Nuxt, `hydrateOnVisible()` in Vue) before it hydrates. The directive's code
+  runs in the browser only to apply a value that changes there.
 - **HTML you can cache.** The HTML is the same at every screen width: it
   carries each breakpoint's value, and the media queries pick one. One cached
   copy per URL serves phones and desktops alike, with no per-device variants.
