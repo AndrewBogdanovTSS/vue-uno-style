@@ -38,6 +38,8 @@ and tsrs 7.1.0-rc.5. Done on 2026-12-19.
 11. In `run.tasks`, two `dependsOn` entries run in parallel: chain tasks that share files (V3).
 12. When a workspace member imports the root package, root `vp check` needs its `dist/` types:
     build before checking, in CI and in hooks (V6).
+13. TypeScript 7.1 content mappers can replace `vue-tsc` (same errors, about 5x faster here),
+    but the Vue mapper is alpha in December 2026; declare globally registered directives (V7).
 
 ---
 
@@ -341,6 +343,26 @@ check its CSS build target. This is Vite 8, not Vite+ specifically.
 `TS2307: Cannot find module 'vue-uno-style'`. `rm -rf dist && pnpm check` reproduces it. Fix: build
 before `check` in CI and in the release workflow, and in the pre-push hook build when `dist/` is
 missing. A stale `dist/` still type-checks the app against old types; CI always builds fresh.
+
+**V7. TypeScript 7.1 content mapper instead of `vue-tsc`.** *Observed on 2026-12-19, in a scratch
+copy of the app, not committed.* TypeScript 7.1.2 (the first stable 7.1) reads a `contentMappers`
+field in tsconfig; `@vue/content-mapper` (4.0.0-alpha.15, Vue Language Tools v4, peer
+`typescript >=7.1`) maps `.vue` files for it. Setup: `typescript@7.1.2`, the mapper, and in
+`tsconfig.app.json`
+`"contentMappers": [{ "package": "@vue/content-mapper", "include": ["src/**/*", "test/**/*"] }]`;
+check with `tsc -b --runExternalCode` (without the flag: `TS18068`). Results:
+- Four planted errors (script type, unknown template variable, misspelled property, wrong
+  directive value): the same four codes at the same positions as `vue-tsc -b`.
+- Cold run 0.34-0.41 s against 1.78-1.89 s for `vue-tsc -b` on TypeScript 6, about 5x, on a
+  6-file app (3 runs each, 4 cores).
+- The mapper always reports an unknown directive. `vue-tsc` 3 with default options did not, even a
+  misspelled `v-uno-stile`. The directive registered with `app.directive()` needs a
+  `GlobalDirectives` declaration (`declare module 'vue'`), or every `v-uno-style` is `TS2339`.
+- Once declared, both checkers found a type gap in the package: `VUnoStyleValue` has no scalar, so
+  the README's `v-uno-style:p="'1rem'"` is `TS2322` although it works at runtime.
+- The mapper is alpha and runs external code from npm during the type check, and the stable Vue
+  tooling (`vue-tsc` 3.4.3, `@volar/typescript` peer `typescript <7`) still needs TypeScript 6. The
+  app keeps `vue-tsc` until the mapper is stable.
 
 ---
 
