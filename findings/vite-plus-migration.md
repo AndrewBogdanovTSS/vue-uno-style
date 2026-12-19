@@ -5,15 +5,61 @@ itself is planned and logged in [`docs/vite-plus-migration-plan.md`](../docs/vit
 this file keeps only what transfers.
 
 **Context.** `vue-uno-style`: a small TypeScript library (a Vue directive, a UnoCSS preset, an
-ESLint plugin, a Nuxt module), about 50 linted files, 467 unit tests, pnpm 12, TypeScript 7, a
-Nuxt playground as a separate pnpm project. Before: ESLint 10 with the Babel parser, `tsc`,
-Vitest 5.1.2, tsdown 0.23.9, tsx, a `.githooks/pre-push` hook installed by hand.
-After: `vite-plus` 1.11.1, which pins Oxlint 1.98.0, Oxfmt 0.83.0, Vitest 5.1.2, tsdown 0.23.10
-and tsrs 7.1.0-rc.5. Done on 2026-12-19.
+ESLint plugin, a Nuxt module), about 50 linted files, 467 unit tests (473 by the end), pnpm 12,
+TypeScript 7, a Nuxt playground as a separate pnpm project. Before: ESLint 10 with the Babel parser,
+`tsc`, Vitest 5.1.2, tsdown 0.23.9, tsx, a `.githooks/pre-push` hook installed by hand. After:
+`vite-plus` 1.11.1, which pins Oxlint 1.98.0, Oxfmt 0.83.0, Vitest 5.1.2, tsdown 0.23.10 and tsrs
+7.1.0-rc.5. Done on 2026-12-19 and merged as #48, with a follow-up for Vue type checking in #49.
 
 **Evidence labels.** *Observed*: seen in this repository, by a command run here.
 *Docs*: stated by the Vite+ docs shipped in the `vite-plus` npm package (`docs/guide/*.md`).
 *Inferred*: a conclusion from the two, not tested directly.
+
+---
+
+## Pilot outcome
+
+The pilot's purpose was to learn Vite+ on a small repository before migrating larger ones. Its
+result, as of 2026-12-19:
+
+**What moved.** *Observed.* Lint, type check, tests, build, the scripts runner and the Git hooks run
+on Vite+ (`vp check`, `vp test`, `vp pack`, `vpx`, `vp staged`), configured in one `vite.config.ts`
+instead of three config files and a hand-installed hook, with 15 direct devDependencies instead of
+21. CI installs through `setup-vp`. The Nuxt playground builds on Vite+, and a plain Vite app joined
+as the first workspace member, checked by a cached `vp run` task graph.
+
+**What did not move, and will not soon.** *Observed.* Everything that reads a Vue template or a
+`.vue` file's types: the shipped ESLint rule and the playground's template lint stay on ESLint
+(L2, N3), and `.vue` type checking stays on `vue-tsc`, which needs TypeScript 6 next to tsrs on
+TypeScript 7 (N5, V4). A Vue project on Vite+ is a hybrid: Oxlint and tsrs for `.ts`, ESLint and
+`vue-tsc` for `.vue`.
+
+**Speed.** *Observed.* Lint plus type check fell from about 3.3 s to 0.5 s, which is what a
+developer feels in hooks. Tests and builds did not change, and CI did not get faster: on `main`
+the same seven jobs took 156 s before and 155 s after, and the wall time stayed at about a minute
+(Measurements). *Inferred:* on a small code base the case for Vite+ is one toolchain and one
+config, not speed; the speed case has to be measured on a large one.
+
+**What it cost.** *Observed.* The output of `vp migrate` needed fixing in ten places (M1 to M10),
+most of them silent: a disabled rule, a dropped option, a rewritten script; in the Nuxt app it also
+deleted the ESLint setup that held the template rule (N1). Three traps cost a round of debugging
+each: hooks that Vite+ would not install over `core.hooksPath` (H1), parallel `dependsOn` entries
+racing on `dist/` (V3), and a root type check that needs the package built first (V6). Vite+ ships a
+minor about every week, and minors break (R1).
+
+**What it found that the old setup missed.** *Observed.* tsrs checks files that `tsc -b` skips,
+and found a missing `@types/node` in the playground (N6). Declaring the directive for type
+checkers, which the TypeScript 7.1 content mapper trial forced (V7), exposed a gap in the
+package's own types and a runtime bug, both fixed in #49.
+
+**For the larger migrations.** *Inferred from the above:*
+- 🟢 Ready: a TypeScript library or a Vite app without `.vue` files; Nuxt as a build host; CI on
+  `setup-vp`; hooks through `vp config` and `vp staged`.
+- 🔴 Not ready: replacing ESLint or `vue-tsc` for Vue templates (R3, V7); a toolchain that can sit
+  on one version for months (R1).
+- Not tested here: Prettier or Husky migrations, a monorepo with several published packages,
+  remote caching, and lint and type-check time on a large code base (Not covered yet). Measure
+  the last one first: it decides whether the hybrid is worth its cost.
 
 ---
 
@@ -427,7 +473,8 @@ One run each, 4 CPUs, Node 22.23.5, warm caches; differences under about half a 
 | Build | 1.78 s | 2.10 s, identical output |
 | Unit tests | 3.06 s | 3.1 to 3.95 s, same Vitest |
 | Direct devDependencies | 21 | 15 |
-| CI job, `main` | 16 to 28 s, mostly setup steps | not yet measured |
+| CI on `main`, sum of jobs | 156 s, 7 jobs (`100a33a`) | 174 s, 8 jobs; 155 s without the new `playground-vite` job (`45d69b6`) |
+| CI on `main`, wall time | 63 s | 64 s |
 
 **S1.** *Inferred.* On a small code base the only real gain is lint plus type check (about 3.3 s to
 0.5 s), felt in hooks. Tests and builds use the same engines underneath.
