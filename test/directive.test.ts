@@ -2,8 +2,9 @@
 
 import type { DirectiveBinding, VNode } from 'vue'
 import type { ResponsiveStyles } from '../src/core/getStyle'
+import type { VUnoStyleDirective, VUnoStyleValue } from '../src/directive'
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, expectTypeOf, it } from 'vitest'
 import { defineComponent, h, nextTick, ref, withDirectives } from 'vue'
 import { vUnoStyle } from '../src/directive'
 
@@ -854,5 +855,24 @@ describe('vUnoStyle directive', () => {
       expect(link.attributes('style')).toContain('--display: inline')
       expect(link.attributes('style')).toContain('--display-md: none')
     })
+  })
+})
+
+// Checked by `pnpm typecheck`: the README's binding forms are all valid values
+describe('VUnoStyleValue', () => {
+  it('accepts an object of properties and, for the argument form, a single property value', () => {
+    expectTypeOf({ c: { sm: '#111827', md: '#ffffff' } }).toExtend<VUnoStyleValue>()
+    expectTypeOf({ sm: '0.5rem', lg: '2rem' }).toExtend<VUnoStyleValue>()
+    expectTypeOf({ mt: { sm: '0.5rem', md: '1.5rem' }, px: '2rem' }).toExtend<VUnoStyleValue>()
+    expectTypeOf('1rem').toExtend<VUnoStyleValue>()
+    expectTypeOf(0).toExtend<VUnoStyleValue>()
+    expectTypeOf<false>().toExtend<VUnoStyleValue>()
+    expectTypeOf<true>().not.toExtend<VUnoStyleValue>()
+    expectTypeOf(['1rem']).not.toExtend<VUnoStyleValue>()
+  })
+
+  it('lets the directive take null and undefined, which set nothing', () => {
+    expectTypeOf<undefined>().toExtend<Parameters<NonNullable<VUnoStyleDirective['getSSRProps']>>[0]['value']>()
+    expectTypeOf<null>().toExtend<Parameters<NonNullable<VUnoStyleDirective['getSSRProps']>>[0]['value']>()
   })
 })

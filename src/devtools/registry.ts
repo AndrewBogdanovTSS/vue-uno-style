@@ -1,9 +1,9 @@
 import type { BreakpointConfig, ResolvedBreakpoints } from '../core/breakpoints'
 import type { StyleValue } from '../core/getStyle'
 import type { BlockedPropertyConfig, PropertyConfig, ResolvedProperties } from '../core/properties'
-import type { VUnoStyleValue } from '../directive'
+import type { VUnoStyleDirective, VUnoStyleValue } from '../directive'
 import type { ValueWarning } from './inspect'
-import type { DirectiveBinding, ObjectDirective, VNode } from 'vue'
+import type { DirectiveBinding, VNode } from 'vue'
 import { resolveBreakpoints } from '../core/breakpoints'
 import { getStyle } from '../core/getStyle'
 import { resolveProperties } from '../core/properties'
@@ -104,7 +104,7 @@ export interface DevtoolsRegistryOptions {
 }
 
 type Binding = DirectiveBinding<VUnoStyleValue | null | undefined>
-type Directive = ObjectDirective<HTMLElement, VUnoStyleValue>
+type Directive = VUnoStyleDirective
 
 interface ElementRecord extends Omit<DevtoolsElement, 'connected'> {
   el: HTMLElement

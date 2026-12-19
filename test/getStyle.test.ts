@@ -35,6 +35,23 @@ describe('getStyle', () => {
     })
   })
 
+  it('reads a single value with an argument as the base breakpoint', () => {
+    expect(getStyle('1rem', breakpoints, 'p')).toEqual({
+      classes: 'vs:p-$p',
+      style: { '--p': '1rem' }
+    })
+    expect(getStyle(0, breakpoints, 'mt')).toEqual({
+      classes: 'vs:mt-$mt',
+      style: { '--mt': 0 }
+    })
+    expect(getStyle(false, breakpoints, 'p')).toEqual({ classes: '', style: {} })
+  })
+
+  it('gives nothing for a value without an argument that is not an object of properties', () => {
+    expect(getStyle('red', breakpoints)).toEqual({ classes: '', style: {} })
+    expect(getStyle(12, breakpoints)).toEqual({ classes: '', style: {} })
+  })
+
   it('warns about a property that is neither configured nor a default one during development', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
