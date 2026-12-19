@@ -85,7 +85,19 @@ declare module 'vue' {
 <template>
   <header class="topbar">
     <div class="container topbar-inner">
-      <span class="brand"><span class="brand-mark" aria-hidden="true" /> vue-uno-style</span>
+      <span class="brand">
+        <!-- The logo's mark (docs/logo/logo.svg); the braces take the text colour, so they follow the theme -->
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 8c-5 0-6 2.5-6 7v9c0 4-2 6-5 8 3 2 5 4 5 8v9c0 4.5 1 7 6 7" />
+            <path d="M49 8c5 0 6 2.5 6 7v9c0 4 2 6 5 8-3 2-5 4-5 8v9c0 4.5-1 7-6 7" />
+          </g>
+          <rect x="19" y="18" width="11" height="7" rx="3.5" fill="#00dc82" />
+          <rect x="19" y="28.5" width="18" height="7" rx="3.5" fill="#1fa2d8" />
+          <rect x="19" y="39" width="26" height="7" rx="3.5" fill="#4f46e5" />
+        </svg>
+        vue-uno-style
+      </span>
       <span class="breakpoint" :class="{ hidden: !breakpoint }" aria-live="polite">
         <!-- Keyed, so a new breakpoint replaces the element and replays its pop animation -->
         <span class="label">Breakpoint</span> <strong :key="breakpoint">{{ breakpoint ?? 'sm' }}</strong>

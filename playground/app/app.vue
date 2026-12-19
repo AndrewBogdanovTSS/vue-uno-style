@@ -4,9 +4,13 @@ import { breakpoints } from '~~/config/vue-uno-style.ts'
 const THEME_KEY = 'vue-uno-style-theme'
 const REPOSITORY = 'https://github.com/AndrewBogdanovTSS/vue-uno-style'
 
+// Public files live under the app's base URL, which is `/<repository>/` on GitHub Pages.
+const base = useRuntimeConfig().app.baseURL
+
 useHead({
   title: 'vue-uno-style playground',
   link: [
+    { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` },
     { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
     { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
     { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500&display=swap' }
@@ -63,9 +67,6 @@ const ruler = breakpointNames.map((name) => ({
     bg: Object.fromEntries(breakpointNames.map((other) => [other, other === name ? 'var(--primary)' : 'transparent']))
   }
 }))
-
-// Public files live under the app's base URL, which is `/<repository>/` on GitHub Pages.
-const base = useRuntimeConfig().app.baseURL
 
 /* 1. Responsive values: an editable value per breakpoint. */
 const editor = reactive({
@@ -152,7 +153,19 @@ const override = { sm: '#16a34a', md: '#2563eb' }
   <header class="topbar">
     <!-- `indent` is neither configured nor a default property on purpose, so the DevTools Warnings tab has an entry to show -->
     <div class="container topbar-inner" v-uno-style:indent="'1rem'">
-      <span class="brand"><span class="brand-mark" aria-hidden="true" /> vue-uno-style</span>
+      <span class="brand">
+        <!-- The logo's mark (docs/logo/logo.svg); the braces take the text colour, so they follow the theme -->
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <g fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 8c-5 0-6 2.5-6 7v9c0 4-2 6-5 8 3 2 5 4 5 8v9c0 4.5 1 7 6 7" />
+            <path d="M49 8c5 0 6 2.5 6 7v9c0 4 2 6 5 8-3 2-5 4-5 8v9c0 4.5-1 7-6 7" />
+          </g>
+          <rect x="19" y="18" width="11" height="7" rx="3.5" fill="#00dc82" />
+          <rect x="19" y="28.5" width="18" height="7" rx="3.5" fill="#1fa2d8" />
+          <rect x="19" y="39" width="26" height="7" rx="3.5" fill="#4f46e5" />
+        </svg>
+        vue-uno-style
+      </span>
       <span class="breakpoint" :class="{ hidden: !breakpoint }" aria-live="polite">
         <!-- Keyed, so a new breakpoint replaces the element and replays its pop animation -->
         Breakpoint <strong :key="breakpoint">{{ breakpoint ?? 'sm' }}</strong>
@@ -444,7 +457,7 @@ a:hover { text-decoration: underline; }
 .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 75%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
 .topbar-inner { display: flex; gap: 16px; align-items: center; height: 64px; }
 .brand { display: inline-flex; gap: 8px; align-items: center; font-family: var(--font-heading); font-size: 18px; font-weight: 500; color: var(--text-highlighted); }
-.brand-mark { width: 20px; height: 20px; background: linear-gradient(135deg, var(--primary) 50%, #4f46e5 50%); border-radius: 6px; }
+.brand-mark { flex-shrink: 0; width: 24px; height: 24px; }
 .breakpoint { padding: 2px 10px; font-size: 13px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
 .breakpoint strong { display: inline-block; color: var(--primary); font-weight: 600; animation: breakpoint-pop .45s ease-out; }
 @keyframes breakpoint-pop { from { transform: scale(1.6); } to { transform: none; } }

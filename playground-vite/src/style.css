@@ -54,7 +54,7 @@ a:hover { text-decoration: underline; }
 .topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 75%, transparent); border-bottom: 1px solid var(--border); backdrop-filter: blur(8px); }
 .topbar-inner { display: flex; gap: 16px; align-items: center; height: 64px; }
 .brand { display: inline-flex; flex-shrink: 0; white-space: nowrap; gap: 8px; align-items: center; font-family: var(--font-heading); font-size: 18px; font-weight: 500; color: var(--text-highlighted); }
-.brand-mark { width: 20px; height: 20px; background: linear-gradient(135deg, var(--primary) 50%, #4f46e5 50%); border-radius: 6px; }
+.brand-mark { flex-shrink: 0; width: 24px; height: 24px; }
 .breakpoint { flex-shrink: 0; padding: 2px 10px; white-space: nowrap; font-size: 13px; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
 .breakpoint strong { display: inline-block; color: var(--primary); font-weight: 600; animation: breakpoint-pop .45s ease-out; }
 @keyframes breakpoint-pop { from { transform: scale(1.6); } to { transform: none; } }

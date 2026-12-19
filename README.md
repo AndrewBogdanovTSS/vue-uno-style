@@ -1,4 +1,9 @@
-# vue-uno-style
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo/logo-dark.svg">
+    <img src="docs/logo/logo-light.svg" width="393" height="64" alt="vue-uno-style">
+  </picture>
+</h1>
 
 [![npm](https://img.shields.io/npm/v/vue-uno-style)](https://www.npmjs.com/package/vue-uno-style)
 
