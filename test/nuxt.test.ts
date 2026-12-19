@@ -1,7 +1,7 @@
 import type { UserConfig } from 'unocss'
 import { addPluginTemplate, addTypeTemplate, hasNuxtModule } from '@nuxt/kit'
 import { createGenerator, presetWind3 } from 'unocss'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { basePresets } from './fixtures/presets'
 
 const warn = vi.fn()

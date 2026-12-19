@@ -17,9 +17,20 @@ pnpm playground:dev
 
 After changing the package's source, run `pnpm build` again and restart the dev server.
 
-`pnpm playground:verify` lints the app, type-checks it, lints two fixtures that must fail (two directives on one element, and a blocked property), generates the static site into `playground/.output/public` and checks the generated HTML and CSS.
+## Checks
 
-`pnpm playground:typecheck` runs `nuxt typecheck` alone: `vue-tsc` over the page, its components and the configs. The Nuxt module declares `v-uno-style` for it, so it checks the values bound to the directive too. `vue-tsc` needs TypeScript 6 (its `@volar/typescript` declares `typescript <7`), so the playground stays on TypeScript 6 while the package is on 7.
+`pnpm playground:verify` runs, in order:
+
+1. `pnpm lint`: `vp lint` (Oxlint, with a type check by tsrs) over the TypeScript, then ESLint over the Vue templates with the package's `no-multiple-v-style` rule. Oxlint cannot read Vue templates, so the rule runs on ESLint, loaded from the package's `vue-uno-style/eslint` export.
+2. `pnpm typecheck`: `nuxt typecheck`, which runs `vue-tsc` over the page, its components and the configs. The tsrs check in `vp lint` cannot read `.vue` files, so this one is needed. The Nuxt module declares `v-uno-style` in Vue's `GlobalDirectives`, so it checks the values bound to the directive too.
+3. `pnpm verify:lint`: lints two fixtures in `fixtures/` that must fail, two directives on one element and a blocked property, and checks that the rule reports each.
+4. `pnpm generate`, then `pnpm verify:ssr`: generates the static site into `playground/.output/public` and checks its HTML and CSS.
+
+`pnpm playground:typecheck` runs step 2 alone.
+
+The two type checks need the types Nuxt writes to `.nuxt/`: `postinstall` runs `nuxt prepare`. pnpm skips `postinstall` when the install is already up to date, so if `.nuxt/` is missing, run `pnpm --dir playground exec nuxt prepare` once. `vue-tsc` needs TypeScript 6 (its `@volar/typescript` declares `typescript <7`), so the playground pins `typescript ~6.0.3` and a Renovate rule keeps it below 7, while the package and tsrs are on 7.
+
+The playground runs on [Vite+](https://viteplus.dev/guide/): Nuxt builds on its Vite (`@voidzero-dev/vite-plus-core`, from the `catalog` in `pnpm-workspace.yaml`). The playground is a separate pnpm project, not a member of the root workspace, so it installs with `pnpm playground:install`.
 
 ## Base presets
 
@@ -41,6 +52,17 @@ The page needs one extra rule, under presetMini only: `object-position`, which p
 | `app/components/GeneratedOutput.vue` | Shows the classes and variables for a value, from the same `getStyle()` call the directive makes. |
 | `app/components/StatusBadge.vue` | A component with its own directive on its root, for the composition demo. |
 
+The rest is tooling:
+
+| Where | What |
+|-------|------|
+| `nuxt.config.ts` | The two modules, `@unocss/nuxt` and `vue-uno-style/nuxt`, and the module's `properties` and `blockedProperties`. |
+| `vite.config.ts` | Oxlint's settings for `vp lint`: its plugins, type-aware rules and type check, and what it ignores (`.nuxt`, `.output`, `dist`, `fixtures`). |
+| `eslint.config.js` | ESLint for `.vue` files only (`pnpm lint` runs it on `app/`): `vue-eslint-parser` and the package's rule, with the playground's properties and blocked properties. |
+| `tsconfig.json` | References the four configs Nuxt generates in `.nuxt/`, for both type checks. |
+| `fixtures/` | Two `.vue` files the rule must reject; no other check reads them. |
+| `scripts/check-lint.mjs`, `scripts/check-generated.mjs` | Steps 3 and 4 above. |
+
 The header shows the breakpoint the window is in, so the responsive demos can be read against it while resizing.
 
 ## What only a browser can show
@@ -53,4 +75,4 @@ In the **Scope relationships and composition** demo, the pre-rendered HTML has t
 
 ## Checking a renamed directive
 
-Canvas registers the directive as `v-style`. To see it end to end, set `vUnoStyle: { directiveName: 'style', properties }` in `nuxt.config.ts`, pass the same `directiveName` to the ESLint rule, rename the directives in `app/` to `v-style`, and run `pnpm playground:verify`: the generated classes and variables are identical. The module option is unit-tested in `test/nuxt.test.ts`; a second full build in CI would re-verify Nuxt rather than this package.
+A project can register the directive as `v-style`. To see that end to end, set `vUnoStyle: { directiveName: 'style', properties }` in `nuxt.config.ts`, pass the same `directiveName` to the ESLint rule, rename the directives in `app/` to `v-style`, and run `pnpm playground:verify`: the generated classes and variables are identical. The module option is unit-tested in `test/nuxt.test.ts`; a second full build in CI would re-verify Nuxt rather than this package.

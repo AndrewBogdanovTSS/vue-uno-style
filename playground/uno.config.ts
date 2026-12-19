@@ -1,3 +1,5 @@
+// Outside Nuxt's generated TypeScript projects, so `vp lint` type-checks it with default settings
+/// <reference types="node" />
 import type { Preset, UserConfig } from 'unocss'
 import process from 'node:process'
 import { defineConfig, presetMini, presetWind3, presetWind4 } from 'unocss'

@@ -1,7 +1,7 @@
 import type { Linter as LinterType } from 'eslint'
 import { Linter } from 'eslint'
 import * as vueParser from 'vue-eslint-parser'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import plugin, { noMultipleVStyle } from '../src/eslint'
 
 const properties = ['c', 'bg', { name: 'bgi', format: 'url' as const }]

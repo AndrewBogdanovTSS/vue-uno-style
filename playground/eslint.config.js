@@ -1,38 +1,23 @@
+// ESLint runs only for the Vue templates: the vue-uno-style rule reads them through
+// vue-eslint-parser, which Oxlint cannot provide. Everything else is linted by `vp lint`
+// (vite.config.ts). This also lints the published rule through the package export.
 import vUnoStyle from 'vue-uno-style/eslint'
 import babelParser from '@babel/eslint-parser'
 import vueParser from 'vue-eslint-parser'
 import { blockedProperties, properties } from './config/vue-uno-style.ts'
 
-const typescriptParserOptions = {
-  // Babel parses TypeScript syntax without type checking
-  requireConfigFile: false,
-  babelOptions: { plugins: ['@babel/plugin-syntax-typescript'] }
-}
-
 export default [
   { ignores: ['.nuxt/**', '.output/**', 'dist/**', 'node_modules/**'] },
   ...vUnoStyle.configs.recommended,
-  {
-    files: ['**/*.{js,mjs,ts,vue}'],
-    rules: {
-      'comma-dangle': ['error', 'never']
-    }
-  },
-  {
-    files: ['**/*.ts'],
-    languageOptions: {
-      parser: babelParser,
-      parserOptions: typescriptParserOptions
-    }
-  },
   {
     files: ['**/*.vue'],
     languageOptions: {
       parser: vueParser,
       parserOptions: {
-        // `<script setup lang="ts">` blocks
+        // `<script setup lang="ts">` blocks: Babel parses TypeScript syntax without type checking
         parser: babelParser,
-        ...typescriptParserOptions,
+        requireConfigFile: false,
+        babelOptions: { plugins: ['@babel/plugin-syntax-typescript'] },
         ecmaVersion: 2022,
         sourceType: 'module'
       }

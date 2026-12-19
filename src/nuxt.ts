@@ -119,7 +119,7 @@ const addResolvedPreset = (
 ) => {
   if (hasResolvedPreset(config)) return
 
-  config.layers = { ...(config.layers ?? {}), ...(preset.layers ?? {}) }
+  config.layers = { ...config.layers, ...preset.layers }
   config.variants = [...(config.variants ?? []), ...(preset.variants ?? [])]
   config.rules = [...(config.rules ?? []), ...(preset.rules ?? [])]
   config.safelist = [...(config.safelist ?? []), ...(preset.safelist ?? [])]

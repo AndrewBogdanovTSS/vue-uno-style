@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { blockedPropertyMessage, defaultProperties, findBlocked, formatValue, isKnownProperty, resolveProperties, toPropertyName } from '../src/core/properties'
 
 describe('resolveProperties', () => {

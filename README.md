@@ -652,6 +652,11 @@ export default [
 Pass `directiveName` as well when the directive is registered under another
 name.
 
+The rule reads the template through `vue-eslint-parser`, so it needs ESLint.
+Oxlint, including `vp lint` in Vite+, passes a JS plugin only the `<script>`
+part of a `.vue` file, so there the rule reports nothing. A project linted by
+Oxlint keeps ESLint for this rule.
+
 ## WebStorm completion
 
 The package ships a [web-types](https://github.com/JetBrains/web-types) file,
@@ -798,17 +803,39 @@ module wires both for you.
 
 ```bash
 pnpm install
-pnpm lint
-pnpm typecheck
-pnpm test:unit
 pnpm build
+pnpm check
+pnpm test:unit
 pnpm smoke
 pnpm check:docs
 pnpm playground:install && pnpm playground:verify
 ```
 
+The toolchain is [Vite+](https://viteplus.dev/guide/), configured in
+`vite.config.ts`: `vp lint` (Oxlint, with type-aware rules and a type check),
+`vp test` (Vitest), `vp pack` (tsdown) and `vpx` for the TypeScript scripts.
+`pnpm check` lints and type-checks in one pass; `pnpm lint` and `pnpm typecheck`
+run one half each. Build first: `playground-vite` imports the package, whose
+types live in `dist/`. ESLint stays a dev dependency for the rule's tests,
+`pnpm smoke` and the playground.
+
+`pnpm install` installs the Git hooks through `vp config`: `pre-commit` checks
+the staged files (`vp staged`), `pre-push` runs `pnpm check` and
+`pnpm check:docs`, building first when `dist/` is missing. `VP_GIT_HOOKS=0` skips them. A clone that used the old
+`pnpm hooks:install` still has `core.hooksPath` set to `.githooks`, which
+Vite+ will not replace: run `git config --unset core.hooksPath`, then
+`pnpm install`.
+
+`playground-vite/` is the [Vue and UnoCSS without Nuxt](#vue-and-unocss-without-nuxt)
+setup as a plain Vite app, a member of the pnpm workspace:
+`pnpm exec vp run playground-vite#verify` builds the package, then tests,
+type-checks, builds and checks the app.
+
 `playground/` is a Nuxt app using every entry, including the built-in `bgi` and `bgv`
-properties, and is deployed to GitHub Pages from `main`. `pnpm release` bumps, tags and pushes; the tag starts the release
+properties, and is deployed to GitHub Pages from `main`. Each playground's README
+describes what it shows and checks.
+
+`pnpm release` bumps, tags and pushes; the tag starts the release
 workflow, which publishes through npm trusted publishing (OIDC, no token) with
 provenance.
 

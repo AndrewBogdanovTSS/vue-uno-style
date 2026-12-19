@@ -4,7 +4,7 @@ import type { DirectiveBinding, VNode } from 'vue'
 import type { ResponsiveStyles } from '../src/core/getStyle'
 import type { VUnoStyleDirective, VUnoStyleValue } from '../src/directive'
 import { mount } from '@vue/test-utils'
-import { beforeEach, describe, expect, expectTypeOf, it } from 'vitest'
+import { beforeEach, describe, expect, expectTypeOf, it } from 'vite-plus/test'
 import { defineComponent, h, nextTick, ref, withDirectives } from 'vue'
 import { vUnoStyle } from '../src/directive'
 

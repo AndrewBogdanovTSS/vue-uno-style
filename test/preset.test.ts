@@ -1,13 +1,13 @@
 import type { BreakpointConfig } from '../src/core/breakpoints'
 import { createGenerator } from 'unocss'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { resolveBreakpoints } from '../src/core/breakpoints'
 import { defaultProperties } from '../src/core/properties'
 import { getVarsClasses } from '../src/core/varsClasses'
 import { getScannedProperties, presetVUnoStyle } from '../src/preset'
 import { basePresets, mediaOrder } from './fixtures/presets'
 
-const canvasBreakpoints = { sm: '0px', md: '768px', lg: '1024px' }
+const zeroBaseBreakpoints = { sm: '0px', md: '768px', lg: '1024px' }
 const customBreakpoints = { mobile: '0px', tablet: '768px', desktop: '1200px' }
 const properties = ['c', 'bg', 'p']
 
@@ -21,7 +21,7 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
   /** `themeBreakpoints: null` leaves the theme alone, so the base preset's defaults apply. */
   const createUno = async (
     options: Partial<Parameters<typeof presetVUnoStyle>[0]> = {},
-    themeBreakpoints: Record<string, string> | null = canvasBreakpoints
+    themeBreakpoints: Record<string, string> | null = zeroBaseBreakpoints
   ) => createGenerator({
     presets: [preset(), presetVUnoStyle({ properties, ...options })],
     theme: themeBreakpoints ? { [themeKey]: themeBreakpoints } : {}
@@ -44,7 +44,7 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
   it('serves bgi and bgv with its own rules, at every breakpoint', async () => {
     const uno = await createGenerator({
       presets: [preset(), presetVUnoStyle({ properties: ['bgi', 'bgv'] })],
-      theme: { [themeKey]: canvasBreakpoints }
+      theme: { [themeKey]: zeroBaseBreakpoints }
     })
     const { css, matched } = await uno.generate('', { preflights: false })
 
@@ -57,7 +57,7 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
   it('writes no CSS for bgi or bgv unless they are configured', async () => {
     const uno = await createGenerator({
       presets: [preset(), presetVUnoStyle({ properties: ['c'] })],
-      theme: { [themeKey]: canvasBreakpoints }
+      theme: { [themeKey]: zeroBaseBreakpoints }
     })
     const { css } = await uno.generate('', { preflights: false })
 
@@ -69,7 +69,7 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
     const uno = await createGenerator({
       presets: [preset(), presetVUnoStyle({ properties: ['bgv'] })],
       rules: [[/^bgv-\$([\w-]+)$/, ([, name]) => ({ 'background-color': `var(--${name})` })]],
-      theme: { [themeKey]: canvasBreakpoints }
+      theme: { [themeKey]: zeroBaseBreakpoints }
     })
     const { css } = await uno.generate('', { preflights: false })
 
@@ -77,10 +77,10 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
   })
 
   it('safelists every runtime class for exactly the configured properties', async () => {
-    const uno = await createUno({ breakpoints: canvasBreakpoints })
+    const uno = await createUno({ breakpoints: zeroBaseBreakpoints })
     const { matched } = await uno.generate('', { preflights: false })
 
-    expect([...matched].sort()).toEqual(safelisted(canvasBreakpoints))
+    expect([...matched].sort()).toEqual(safelisted(zeroBaseBreakpoints))
   })
 
   /**
@@ -93,7 +93,7 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
     const uno = await createUno()
     const { matched } = await uno.generate('', { preflights: false })
 
-    expect([...matched].sort()).toEqual(safelisted(canvasBreakpoints))
+    expect([...matched].sort()).toEqual(safelisted(zeroBaseBreakpoints))
     expect(matched).not.toContain('vs:xl:c-$c-xl')
     expect(matched).not.toContain('vs:2xl:c-$c-2xl')
   })
@@ -117,8 +117,8 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
   })
 
   it.each([
-    ['default names from the theme', null, canvasBreakpoints],
-    ['default names from the option', canvasBreakpoints, null],
+    ['default names from the theme', null, zeroBaseBreakpoints],
+    ['default names from the option', zeroBaseBreakpoints, null],
     ['custom names from the theme', null, customBreakpoints],
     ['custom names from the option', customBreakpoints, null]
   ])('emits media blocks in breakpoint order: %s', async (_label, option, theme) => {
@@ -156,7 +156,7 @@ describe.each(basePresets)('presetVUnoStyle with $name', ({ preset, themeKey, de
   it('leaves a project\'s own o: variant and override layer alone', async () => {
     const uno = await createGenerator({
       presets: [preset(), presetVUnoStyle({ properties })],
-      theme: { [themeKey]: canvasBreakpoints },
+      theme: { [themeKey]: zeroBaseBreakpoints },
       layers: { override: 20 },
       variants: [(matcher) => matcher.startsWith('o:') ? { matcher: matcher.slice(2), layer: 'override' } : undefined]
     })
@@ -262,9 +262,9 @@ describe('presetVUnoStyle without a base preset', () => {
 describe.each(basePresets)('presetVUnoStyle scanning with $name', ({ preset, themeKey }) => {
   const createUno = async (options: Parameters<typeof presetVUnoStyle>[0] = {}) => createGenerator({
     presets: [preset(), presetVUnoStyle(options)],
-    theme: { [themeKey]: canvasBreakpoints }
+    theme: { [themeKey]: zeroBaseBreakpoints }
   })
-  const classesOf = (props: string[]) => safelisted(canvasBreakpoints, undefined, props)
+  const classesOf = (props: string[]) => safelisted(zeroBaseBreakpoints, undefined, props)
   const vsClasses = (matched: Set<string>) => [...matched].filter((name) => name.startsWith('vs:')).sort()
 
   it('safelists nothing for the defaults until the source uses them', async () => {
@@ -331,8 +331,8 @@ describe.each(basePresets)('presetVUnoStyle scanning with $name', ({ preset, the
   })
 
   it('reports what each preset object has found so far, and nothing for other objects', async () => {
-    const preset = presetVUnoStyle({ properties: ['c'], breakpoints: canvasBreakpoints })
-    const other = presetVUnoStyle({ breakpoints: canvasBreakpoints })
+    const preset = presetVUnoStyle({ properties: ['c'], breakpoints: zeroBaseBreakpoints })
+    const other = presetVUnoStyle({ breakpoints: zeroBaseBreakpoints })
     const uno = await createGenerator({ presets: [preset] })
 
     expect(getScannedProperties(preset)).toEqual([])

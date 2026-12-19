@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:recommended",
-    "helpers:pinGitHubActionDigests"
+    "helpers:pinGitHubActionDigests",
+    "group:vitePlus"
   ],
   "minimumReleaseAge": "1 day",
   "lockFileMaintenance": {
@@ -11,9 +12,10 @@
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
-      "description": "vue-tsc type-checks the playground's .vue files, and its @volar/typescript declares typescript <7",
+      "description": "vue-tsc type-checks the .vue files of both playgrounds, and its @volar/typescript declares typescript <7",
       "matchFileNames": [
-        "playground/package.json"
+        "playground/package.json",
+        "playground-vite/package.json"
       ],
       "matchPackageNames": [
         "typescript"

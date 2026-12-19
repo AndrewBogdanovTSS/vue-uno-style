@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { resolveBreakpoints } from '../src/core/breakpoints'
 import { getStyle } from '../src/core/getStyle'
 import { resolveProperties } from '../src/core/properties'

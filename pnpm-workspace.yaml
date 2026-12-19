@@ -8,3 +8,12 @@ allowBuilds:
 overrides:
   js-beautify>glob: ^15.0.0
   js-beautify>editorconfig: ^4.0.2
+  # Vite+ bundles its own Vite build; every `vite` in the tree resolves to it.
+  vite@*: 'catalog:'
+
+# Written by `vp migrate`. `group:vitePlus` in renovate.json bumps both together.
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+packages:
+  - playground-vite

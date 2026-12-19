@@ -2,7 +2,7 @@ import type { DevtoolsContext, SampleInput } from '../src/devtools/server'
 import type { BasePreset } from './fixtures/presets'
 import { EventEmitter } from 'node:events'
 import { createGenerator } from 'unocss'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vite-plus/test'
 import { resolveBreakpoints } from '../src/core/breakpoints'
 import { resolveProperties } from '../src/core/properties'
 import {
