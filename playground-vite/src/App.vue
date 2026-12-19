@@ -4,6 +4,22 @@ import { breakpoints } from '../vue-uno-style.properties.ts'
 import { cms } from './cms.ts'
 
 const REPOSITORY = 'https://github.com/AndrewBogdanovTSS/vue-uno-style'
+// The key the Nuxt playground uses too: both are on one origin, so they share the choice.
+// index.html applies a saved theme before the first paint.
+const THEME_KEY = 'vue-uno-style-theme'
+
+// The theme follows the system until the toggle picks one, saved per browser.
+const theme = ref<'light' | 'dark'>()
+const toggleTheme = () => {
+  theme.value = theme.value === 'dark' ? 'light' : 'dark'
+  document.documentElement.dataset.theme = theme.value
+  try {
+    localStorage.setItem(THEME_KEY, theme.value)
+  }
+  catch {
+    // Storage can be blocked; the theme still applies to this visit.
+  }
+}
 
 // The breakpoint the window is in now, so the demos can be read against it. The widest match wins.
 const breakpoint = ref<string>()
@@ -38,6 +54,8 @@ const cmsEl = ref<HTMLElement | null>(null)
 const written = ref<Record<'static' | 'argument' | 'cms', Written>>()
 
 onMounted(() => {
+  const picked = document.documentElement.dataset.theme
+  theme.value = picked === 'light' || picked === 'dark' ? picked : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
   updateBreakpoint()
   addEventListener('resize', updateBreakpoint)
   written.value = { static: read(staticEl.value), argument: read(argumentEl.value), cms: read(cmsEl.value) }
@@ -95,6 +113,14 @@ declare module 'vue' {
         <a :href="`${REPOSITORY}#vue-and-unocss-without-nuxt`" target="_blank">Docs</a>
         <a :href="`${REPOSITORY}/tree/main/playground-vite`" target="_blank">GitHub</a>
       </nav>
+      <button
+        type="button"
+        class="theme-toggle"
+        :aria-label="theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        @click="toggleTheme"
+      >
+        <span v-if="theme" aria-hidden="true">{{ theme === 'dark' ? '☀' : '☾' }}</span>
+      </button>
     </div>
   </header>
 

@@ -1,6 +1,6 @@
 /* The Nuxt playground's look (playground/app/app.vue): the Nuxt design system's tokens, green
-   primary, Outfit headings, Inter body. Dark follows the system. No rule sets a property that a demo
-   element takes from the directive (colour, background, padding, top margin): it would outrank it. */
+   primary, Outfit headings, Inter body. Dark follows the system until the toggle picks a theme.
+   No rule sets a property that a demo element takes from the directive (colour, background, padding, top margin): it would outrank it. */
 :root {
   color-scheme: light;
   --bg: #ffffff;
@@ -18,8 +18,23 @@
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
+/* Dark follows the system unless the toggle picked a theme (`data-theme` on <html>). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --bg-muted: #171717;
+  --bg-elevated: #171717;
+  --bg-accented: #262626;
+  --border: #262626;
+  --text: #d4d4d4;
+  --text-highlighted: #ffffff;
+  --text-muted: #a3a3a3;
+  --primary: #00dc82;
+  --on-primary: #0a0a0a;
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #0a0a0a;
     --bg-muted: #171717;
@@ -62,6 +77,8 @@ a:hover { text-decoration: underline; }
 .links { display: flex; gap: 20px; margin-left: auto; font-size: 14px; font-weight: 500; }
 .links a { color: var(--text-muted); }
 .links a:hover { color: var(--text-highlighted); text-decoration: none; }
+.theme-toggle { display: grid; flex-shrink: 0; place-items: center; width: 36px; height: 36px; margin-left: 4px; font-size: 18px; color: var(--text-muted); background: transparent; border: 0; border-radius: 6px; cursor: pointer; }
+.theme-toggle:hover { color: var(--text-highlighted); background: var(--bg-accented); }
 
 .hero { display: flex; flex-direction: column; gap: 20px; align-items: center; padding: 56px 0 40px; text-align: center; }
 .hero h1 { max-width: 760px; font-size: clamp(36px, 6vw, 60px); line-height: 1.1; letter-spacing: -0.02em; }
