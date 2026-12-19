@@ -39,9 +39,13 @@ console.log('PASS  the lg rule sits inside the 1024px media query')
 // the Pages workflow), or the deployed app is blank.
 const base = process.env.PLAYGROUND_VITE_BASE ?? '/'
 const html = readFileSync(join(dist, 'index.html'), 'utf8')
+// Only the app's own files: the web fonts load from another host.
 for (const kind of ['script', 'stylesheet']) {
-  const pattern = kind === 'script' ? /<script[^>]+src="([^"]+)"/ : /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/
-  const url = pattern.exec(html)?.[1]
-  assert.ok(url?.startsWith(`${base}assets/`), `the page's ${kind} is not under ${base}assets/: ${url}`)
+  const pattern = kind === 'script' ? /<script[^>]+src="([^"]+)"/g : /<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g
+  const urls = [...html.matchAll(pattern)].map((match) => match[1]).filter((url) => !/^https?:/.test(url))
+  assert.ok(urls.length > 0, `the page loads no ${kind} of its own`)
+  for (const url of urls) {
+    assert.ok(url.startsWith(`${base}assets/`), `the page's ${kind} is not under ${base}assets/: ${url}`)
+  }
   console.log(`PASS  the page loads its ${kind} from ${base}assets/`)
 }

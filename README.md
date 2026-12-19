@@ -2,6 +2,9 @@
 
 [![npm](https://img.shields.io/npm/v/vue-uno-style)](https://www.npmjs.com/package/vue-uno-style)
 
+Live playgrounds: [Nuxt](https://andrewbogdanovtss.github.io/vue-uno-style/), with every behaviour of the directive,
+and [Vite without Nuxt](https://andrewbogdanovtss.github.io/vue-uno-style/vite/).
+
 <p align="center">
   <a href="https://andrewbogdanovtss.github.io/vue-uno-style/">
     <img src="docs/playground-banner.svg" width="100%" alt="Open the vue-uno-style playground: resize the window and watch the styles follow each breakpoint">
