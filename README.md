@@ -1,5 +1,7 @@
 # vue-uno-style
 
+[![npm](https://img.shields.io/npm/v/vue-uno-style)](https://www.npmjs.com/package/vue-uno-style)
+
 <p align="center">
   <a href="https://andrewbogdanovtss.github.io/vue-uno-style/">
     <img src="docs/playground-banner.svg" width="100%" alt="Open the vue-uno-style playground: resize the window and watch the styles follow each breakpoint">
@@ -128,7 +130,8 @@ Next on the [roadmap](https://github.com/AndrewBogdanovTSS/vue-uno-style/blob/ma
 `presetWind4`, values taken from your design system (`c: 'red-300'`), and a
 Tailwind CSS 4 version.
 
-See every behaviour live in the [playground](https://andrewbogdanovtss.github.io/vue-uno-style/).
+See every behaviour live in the [Nuxt playground](https://andrewbogdanovtss.github.io/vue-uno-style/),
+and the setup without Nuxt in the [Vite playground](https://andrewbogdanovtss.github.io/vue-uno-style/vite/).
 
 ## Install
 
@@ -832,7 +835,9 @@ setup as a plain Vite app, a member of the pnpm workspace:
 type-checks, builds and checks the app.
 
 `playground/` is a Nuxt app using every entry, including the built-in `bgi` and `bgv`
-properties, and is deployed to GitHub Pages from `main`. Each playground's README
+properties. GitHub Pages serves both from `main`:
+[the Nuxt playground](https://andrewbogdanovtss.github.io/vue-uno-style/) and
+[the Vite playground](https://andrewbogdanovtss.github.io/vue-uno-style/vite/). Each playground's README
 describes what it shows and checks.
 
 `pnpm release` bumps, tags and pushes; the tag starts the release

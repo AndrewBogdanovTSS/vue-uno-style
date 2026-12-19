@@ -1,6 +1,7 @@
 name: pages
 
-# Builds the playground as a static site and publishes it to GitHub Pages.
+# Builds both playgrounds as one static site and publishes it to GitHub Pages: the Nuxt one at
+# /<repository>/, the plain Vite one at /<repository>/vite/.
 on:
   push:
     branches: [main]
@@ -23,6 +24,7 @@ jobs:
       # Pages serves a project site at /<repository>/.
       NUXT_APP_BASE_URL: /${{ github.event.repository.name }}/
       NITRO_PRESET: github_pages
+      PLAYGROUND_VITE_BASE: /${{ github.event.repository.name }}/vite/
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -36,6 +38,11 @@ jobs:
       - run: pnpm playground:generate
       # Checks the deployed output under the same base path, so a broken base never ships.
       - run: pnpm --dir playground verify:ssr
+      # The plain Vite playground under PLAYGROUND_VITE_BASE, checked the same way, then placed in
+      # the Nuxt site's vite/ folder
+      - run: pnpm --filter playground-vite exec vp build
+      - run: node playground-vite/scripts/check-build.mjs
+      - run: cp -r playground-vite/dist playground/.output/public/vite
       - uses: actions/upload-pages-artifact@v5
         with:
           path: playground/.output/public
