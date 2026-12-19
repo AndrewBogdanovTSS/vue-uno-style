@@ -108,8 +108,20 @@ What that buys you:
   time. Each screen width shows its own value from the first paint, and
   hydration leaves the element as the server rendered it. Static generation,
   such as `nuxt generate`, works the same way.
+- **Deferred hydration, or none.** The element is styled before any JavaScript
+  runs, so a component with lazy hydration (`hydrate-on-visible` in Nuxt,
+  `hydrateOnVisible()` in Vue) looks right before it hydrates, and a page
+  served without JavaScript looks right too.
+- **HTML you can cache.** The HTML is the same at every screen width: it
+  carries each breakpoint's value, and the media queries pick one. One cached
+  copy per URL serves phones and desktops alike, with no per-device variants.
+  New values need no new CSS, so the stylesheet stays cached as content
+  changes.
 - **Static CSS.** There is no styling engine in the browser. The directive only
   sets classes and CSS variables.
+- **Little work in the browser.** The directive writes an element's classes and
+  variables when it mounts, and again only when the bound value changes, not
+  on every re-render of its component.
 - **Defaults stay in the template.** A value from data overrides the element's
   own utility classes. When the data has no value, the template's class applies:
 
