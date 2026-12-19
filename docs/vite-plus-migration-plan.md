@@ -43,7 +43,7 @@ This matches upstream:
   `Linter`, `scripts/smoke.mjs` uses `ESLint`, and both need `vue-eslint-parser`. ESLint only stops
   being the repository's linter.
 - The `eslint` peer dependency, the `./eslint` export and the tsdown `eslint` entry do not change.
-- The playground keeps `eslint .` and `scripts/check-lint.mjs`. That is the real dogfooding of the
+- The playground keeps ESLint for its Vue templates (`eslint app`) and `scripts/check-lint.mjs`. That is the real dogfooding of the
   rule: through the package export, a real ESLint and real `.vue` files.
 - This reverses the rationale in `PLAN.md` phase 5 ("a package whose deliverable is an ESLint
   plugin should be linted by ESLint and dogfood its own rule"). Less is lost than it reads: the
