@@ -12,6 +12,8 @@ const ESCAPES: Record<string, string> = {
 }
 
 export const escapeHtml = (value: unknown): string =>
+  // Callers pass text or numbers; `unknown` only keeps the helper total, so no object reaches it
+  // oxlint-disable-next-line typescript/no-base-to-string
   String(value ?? '').replace(/[&<>"']/g, (character) => ESCAPES[character] ?? character)
 
 export const formatBytes = (bytes: number): string => {

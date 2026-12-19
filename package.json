@@ -59,14 +59,14 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsdown && tsx scripts/build-web-types.ts",
-    "lint": "tsx ./node_modules/eslint/bin/eslint.js src test scripts eslint.config.js tsdown.config.ts vitest.config.ts",
-    "test": "pnpm run build && vitest run",
-    "test:unit": "vitest run",
-    "test:watch": "vitest",
+    "build": "vp pack && vpx scripts/build-web-types.ts",
+    "lint": "vp lint --deny-warnings src test scripts vite.config.ts",
+    "test": "pnpm run build && vp test",
+    "test:unit": "vp test",
+    "test:watch": "vp test watch",
     "typecheck": "tsc --noEmit",
     "smoke": "node scripts/smoke.mjs",
-    "check:docs": "tsx scripts/check-docs.ts",
+    "check:docs": "vpx scripts/check-docs.ts",
     "playground:install": "pnpm --dir playground install --frozen-lockfile",
     "playground:lint": "pnpm --dir playground lint",
     "playground:generate": "pnpm --dir playground generate",
@@ -75,7 +75,7 @@
     "scan": "pnpm audit --registry=https://registry.npmjs.org",
     "hooks:install": "git config core.hooksPath .githooks",
     "prepublishOnly": "pnpm run build",
-    "release": "tsx scripts/release.ts"
+    "release": "vpx scripts/release.ts"
   },
   "publishConfig": {
     "access": "public",
@@ -108,10 +108,6 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
-    "@babel/core": "^8.1.4",
-    "@babel/eslint-parser": "^8.1.2",
-    "@babel/plugin-syntax-typescript": "^8.0.3",
-    "@eslint/js": "^10.0.1",
     "@nuxt/kit": "^4.7.1",
     "@nuxt/schema": "^4.7.1",
     "@types/node": "^26.6.11",
@@ -121,11 +117,9 @@
     "eslint": "^10.16.0",
     "jsdom": "^31.0.1",
     "publint": "^0.3.25",
-    "tsdown": "^0.23.7",
-    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
     "unocss": "^66.13.0",
-    "vitest": "^5.1.2",
+    "vite-plus": "catalog:",
     "vue": "^3.5.46",
     "vue-eslint-parser": "^10.4.2"
   }

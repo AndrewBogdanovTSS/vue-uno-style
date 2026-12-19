@@ -1,7 +1,7 @@
 import type { UserConfig } from 'unocss'
 import { addPluginTemplate, addVitePlugin, hasNuxtModule } from '@nuxt/kit'
 import { presetWind3 } from 'unocss'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 
 vi.mock('@nuxt/kit', () => ({
   addPluginTemplate: vi.fn(),

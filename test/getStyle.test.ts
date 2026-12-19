@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { resolveBreakpoints } from '../src/core/breakpoints'
 import type { ResponsiveStyles } from '../src/core/getStyle'
 import { getStyle } from '../src/core/getStyle'

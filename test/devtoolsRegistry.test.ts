@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import { mount } from '@vue/test-utils'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { defineComponent, h, nextTick, ref, resolveDirective, withDirectives } from 'vue'
 import { createDevtoolsRegistry } from '../src/devtools/registry'
 import { createVUnoStyle } from '../src/directive'

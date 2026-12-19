@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import type { VNode } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { createVUnoStyle } from '../src/directive'
 
 const createVNode = (props: any = {}): VNode<any, HTMLElement> => (

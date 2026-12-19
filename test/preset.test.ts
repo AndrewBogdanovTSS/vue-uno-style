@@ -1,6 +1,6 @@
 import type { BreakpointConfig } from '../src/core/breakpoints'
 import { createGenerator } from 'unocss'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { resolveBreakpoints } from '../src/core/breakpoints'
 import { defaultProperties } from '../src/core/properties'
 import { getVarsClasses } from '../src/core/varsClasses'

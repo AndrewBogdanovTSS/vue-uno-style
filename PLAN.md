@@ -262,6 +262,8 @@ Each phase ends green before the next starts.
 
 Also add `eslint.config.js` and a `lint` script covering `src/` and `test/`. A deliberate addition, not parity: the reference package has no root ESLint config and no `lint` script - its `eslint` dep is for `RuleTester` and `@unocss/eslint-config` serves the demo. Added here because a package whose deliverable is an ESLint plugin should be linted by ESLint and dogfood its own rule, and because this package has four entries to keep consistent rather than three.
 
+**Superseded 2026-12-19:** the package's own lint moved to Vite+ (`vp lint`, Oxlint) with the rest of the toolchain; see `docs/vite-plus-migration-plan.md`. The root dogfooding was a no-op, since the root lint scope holds no `.vue` file. The rule is still exercised by its `Linter` tests, `pnpm smoke` and the playground's `eslint .`, all on ESLint.
+
 In this phase rather than phase 7 because `eslint` is already a dev dependency the rule's tests need, so the config is nearly free here - while deferring it means phases 5 and 6 are written unlinted and the first run drops a large mechanical cleanup into the docs and CI work. Phase 7's CI then calls a script that already exists.
 
 **Phase 6 - Nuxt module.** Registers the plugin, merges the preset, resolves breakpoints from the uno theme, honours `directiveName`. Module test.

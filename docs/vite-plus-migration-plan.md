@@ -1,8 +1,9 @@
 # Migrating from ESLint to Vite+: plan
 
-Status as of 2026-12-19: **plan only**, nothing in the repository has changed yet. A trial run of
-`vp migrate` on a scratch copy of `main` (`fb01ef1`) informs phase 1 and section 7; the numbers
-in section 7 come from it.
+Status as of 2026-12-19: **phases 1, 2 and 5 are done** on branch `c/hopeful-brahmagupta-dfo84x`
+(section 8); phases 3 and 4 and the follow-ups in section 5 are open. A trial run of `vp migrate`
+on a scratch copy of `main` (`fb01ef1`) informed phase 1 and section 7; the numbers in section 7
+come from it.
 
 Versions checked: `vite-plus` 1.11.1 (npm `latest`, published 2026-12-18). It pins Oxlint 1.98.0,
 Oxfmt 0.83.0, Vitest 5.1.2, tsdown 0.23.10 and tsrs 7.1.0-rc.5. The Vite+ statements below come
@@ -287,6 +288,41 @@ The current toolchain is already fast. The one speed gain is lint plus type chec
 Do phases 1 and 2 as one PR, since `vp migrate` performs both and the dependency savings come from
 phase 2. Do phase 3 once tsrs matches `tsc`. Skip phase 4 unless a formatter is wanted for its own
 sake. Schedule all of it before `ROADMAP.md` step 3a.
+
+---
+
+## 8. What was done (phases 1, 2 and 5)
+
+Done by hand from the trial run's output rather than by running `vp migrate` on the repository,
+to avoid its mistakes (phase 1 step 2) and its formatting pass. The converted rule list and the
+test import rewrites come from the trial unchanged.
+
+- `vite.config.ts` holds `lint`, `test` and `pack`, and `check: { fmt: false }`.
+  `eslint.config.js`, `tsdown.config.ts` and `vitest.config.ts` are gone; `tsconfig.json` includes
+  `vite.config.ts` instead.
+- `lint`: the 62 converted rules as errors, `no-undef` off for `.ts` only,
+  `reportUnusedDisableDirectives: 'error'` (the Oxlint 1.98 option, in `lint.options`),
+  `typeAware` and `typeCheck` on, `vite-plus/prefer-vite-plus-imports`, `playground/**` ignored.
+  `pnpm lint` is `vp lint --deny-warnings src test scripts vite.config.ts`, so the rest of the
+  `correctness` category, which Oxlint reports as warnings, fails the gate too.
+- The four type-aware warnings: the empty `?? {}` spread fallbacks in `src/nuxt.ts` are removed
+  (`dist/nuxt.mjs` changes only there); `escapeHtml` and the `new Function` test keep their code
+  with an `oxlint-disable-next-line` and a reason.
+- Scripts: `vp pack`, `vp test`, `vp test watch`, `vpx`. Dependencies: `vite-plus` 1.11.1 through
+  a pnpm catalog, with the `vite@*` override `vp migrate` writes, and `group:vitePlus` for
+  Renovate. Removed: `@babel/core`, `@babel/eslint-parser`, `@babel/plugin-syntax-typescript`,
+  `@eslint/js`, `tsdown`, `tsx`, `vitest`. Kept: `eslint`, `vue-eslint-parser`, `publint`,
+  `@arethetypeswrong/core`.
+- `README.md` (ESLint and Development sections) and `PLAN.md` (phase 5) updated.
+
+Checked: `pnpm lint`, `typecheck`, `build` (publint and attw clean; `dist/` identical to the
+tsdown build apart from `nuxt.mjs` above), `test:unit` (467 tests, also under Node 24.0.0, so the
+CI matrix stays), `smoke`, `check:docs` and `playground:verify`. A planted file with an unused
+variable, a `switch` fallthrough, a type error and an unused disable comment fails `pnpm lint`
+with all four reported as errors.
+
+Not changed: CI workflows (they call the same pnpm scripts), the `.githooks/pre-push` hook,
+`pnpm typecheck` (`tsc` stays the type-check gate until phase 3), the playground.
 
 ---
 

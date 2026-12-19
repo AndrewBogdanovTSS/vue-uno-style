@@ -12,3 +12,4 @@ playground/dist
 .vscode/
 *.swp
 .DS_Store
+.vitest/

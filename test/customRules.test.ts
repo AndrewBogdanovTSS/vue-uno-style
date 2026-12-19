@@ -1,7 +1,7 @@
 import type { GapPrefix, SupportedPreset } from './fixtures/customRules'
 import type { Preset, Rule } from 'unocss'
 import { createGenerator, presetMini, presetWind3, presetWind4 } from 'unocss'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { resolveBreakpoints } from '../src/core/breakpoints'
 import { getStyle } from '../src/core/getStyle'
 import { resolveProperties } from '../src/core/properties'
@@ -97,6 +97,7 @@ describe('custom rules', () => {
    */
   it.each(prefixes)('quotes and suggests source text for "%s" that works as pasted', async (prefix) => {
     // Evaluated on purpose: the point is to run the text a user would paste
+    // oxlint-disable-next-line typescript/no-implied-eval
     const pasted = new Function(`return ${knownRuleSource(prefix)}`)() as Rule
     const tokens = `${prefix}-$${prefix} md:${prefix}-$${prefix}-md`
 

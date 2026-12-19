@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vite-plus/test'
 import { findUsedProperties, objectLiteralKeys } from '../src/core/usage'
 
 describe('objectLiteralKeys', () => {

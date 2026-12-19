@@ -635,6 +635,11 @@ export default [
 Pass `directiveName` as well when the directive is registered under another
 name.
 
+The rule reads the template through `vue-eslint-parser`, so it needs ESLint.
+Oxlint, including `vp lint` in Vite+, passes a JS plugin only the `<script>`
+part of a `.vue` file, so there the rule reports nothing. A project linted by
+Oxlint keeps ESLint for this rule.
+
 ## WebStorm completion
 
 The package ships a [web-types](https://github.com/JetBrains/web-types) file,
@@ -789,6 +794,12 @@ pnpm smoke
 pnpm check:docs
 pnpm playground:install && pnpm playground:verify
 ```
+
+The toolchain is [Vite+](https://viteplus.dev/guide/), configured in
+`vite.config.ts`: `vp lint` (Oxlint, with type-aware rules and a type check),
+`vp test` (Vitest), `vp pack` (tsdown) and `vpx` for the TypeScript scripts.
+ESLint stays a dev dependency for the rule's tests, `pnpm smoke` and the
+playground.
 
 `playground/` is a Nuxt app using every entry, including the built-in `bgi` and `bgv`
 properties, and is deployed to GitHub Pages from `main`. `pnpm release` bumps, tags and pushes; the tag starts the release
