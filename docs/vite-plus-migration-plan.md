@@ -45,8 +45,9 @@ This matches upstream:
 - The `eslint` peer dependency, the `./eslint` export and the tsdown `eslint` entry do not change.
 - The playground keeps ESLint for its Vue templates (`eslint app`) and `scripts/check-lint.mjs`. That is the real dogfooding of the
   rule: through the package export, a real ESLint and real `.vue` files.
-- This reverses the rationale in `PLAN.md` phase 5 ("a package whose deliverable is an ESLint
-  plugin should be linted by ESLint and dogfood its own rule"). Less is lost than it reads: the
+- This reverses the rationale in phase 5 of the extraction plan (`PLAN.md`, removed once the plan
+  was done): "a package whose deliverable is an ESLint plugin should be linted by ESLint and
+  dogfood its own rule". Less is lost than it reads: the
   root config's dogfooding is already a no-op. `plugin.configs.recommended` matches `**/*.vue`, and
   the root lint scope (`src`, `test`, `scripts`, the config files) holds no `.vue` file.
 
@@ -192,7 +193,7 @@ and `scripts` change; even with `semi: false`, `singleQuote: true`, `trailingCom
 ### Phase 5: docs
 
 - `PLAN.md` phase 5: note that the repository's own lint moved to Vite+ and why the plugin stays
-  ESLint.
+  ESLint. (Done, then `PLAN.md` was removed as complete.)
 - `README.md`, ESLint section: state that the rule needs ESLint and `vue-eslint-parser`, and that it
   does not run under Oxlint or `vp lint`. Users moving their app to Vite+ need to keep ESLint for
   this one rule.
@@ -315,7 +316,8 @@ test import rewrites come from the trial unchanged.
   Renovate. Removed: `@babel/core`, `@babel/eslint-parser`, `@babel/plugin-syntax-typescript`,
   `@eslint/js`, `tsdown`, `tsx`, `vitest`. Kept: `eslint`, `vue-eslint-parser`, `publint`,
   `@arethetypeswrong/core`.
-- `README.md` (ESLint and Development sections) and `PLAN.md` (phase 5) updated.
+- `README.md` (ESLint and Development sections) and `PLAN.md` (phase 5) updated. `PLAN.md` was
+  later removed: the extraction it planned is done.
 
 Checked: `pnpm lint`, `typecheck`, `build` (publint and attw clean; `dist/` identical to the
 tsdown build apart from `nuxt.mjs` above), `test:unit` (467 tests, also under Node 24.0.0, so the
