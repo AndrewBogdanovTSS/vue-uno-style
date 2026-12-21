@@ -9,7 +9,7 @@ export interface StylePropsResult {
   classList?: string[]
 }
 
-type ObjectValue = Responsive | StyleValue | false | undefined
+type ObjectValue = Responsive | StyleValue | false | null | undefined
 
 const isObject = (value: unknown): value is Responsive =>
   value !== null && typeof value === 'object' && !Array.isArray(value)

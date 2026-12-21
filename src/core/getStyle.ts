@@ -4,8 +4,16 @@ import { getStyleProps, isEmptyValue } from './getStyleProps'
 import { blockedPropertyMessage, builtInFormats, findBlocked, isKnownProperty, toPropertyName } from './properties'
 
 export type StyleValue = number | string
-/** `false` and `undefined` leave a breakpoint unset, so `condition && value` type-checks. */
-export type Responsive<T = StyleValue> = Record<string, T | false | undefined>
+/**
+ * `false`, `null` and `undefined` leave a breakpoint unset, so `condition && value` and a CMS
+ * field without a value type-check.
+ *
+ * An interface, not an alias: vue-tsc with TypeScript 6 wrongly rejected `{ sm: 1 }`-like values as
+ * a property's value in an app that has its own `Responsive` alias.
+ */
+export interface Responsive<T = StyleValue> {
+  [breakpoint: string]: T | false | null | undefined
+}
 /** The camelCase spelling of a kebab-case prefix: `object-position` gives `objectPosition`. */
 export type CamelCaseProperty<P extends string> = P extends `${infer Head}-${infer Tail}`
   ? `${Head}${Capitalize<CamelCaseProperty<Tail>>}`
@@ -15,7 +23,7 @@ export type CamelCaseProperty<P extends string> = P extends `${infer Head}-${inf
  * (`'1rem'`). Narrow `P` to the configured property names for type safety; each one is accepted in
  * its camelCase spelling too.
  */
-export type ResponsiveStyles<P extends string = string> = Partial<Record<P | CamelCaseProperty<P>, Responsive | StyleValue | false>>
+export type ResponsiveStyles<P extends string = string> = Partial<Record<P | CamelCaseProperty<P>, Responsive | StyleValue | false | null>>
 
 export interface StyleResult {
   classes: string

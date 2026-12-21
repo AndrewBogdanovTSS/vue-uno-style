@@ -871,6 +871,13 @@ describe('VUnoStyleValue', () => {
     expectTypeOf(['1rem']).not.toExtend<VUnoStyleValue>()
   })
 
+  it('accepts null for a breakpoint or a property that has no value', () => {
+    expectTypeOf<{ sm: string | null, md?: string | null }>().toExtend<VUnoStyleValue>()
+    expectTypeOf<{ bg: { sm: string | null, md?: string | null } }>().toExtend<VUnoStyleValue>()
+    expectTypeOf<{ bg: string | null, order: { sm: number, md?: number } }>().toExtend<VUnoStyleValue>()
+    expectTypeOf<{ bg: { sm: string[] } }>().not.toExtend<VUnoStyleValue>()
+  })
+
   it('lets the directive take null and undefined, which set nothing', () => {
     expectTypeOf<undefined>().toExtend<Parameters<NonNullable<VUnoStyleDirective['getSSRProps']>>[0]['value']>()
     expectTypeOf<null>().toExtend<Parameters<NonNullable<VUnoStyleDirective['getSSRProps']>>[0]['value']>()
