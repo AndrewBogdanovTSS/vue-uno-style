@@ -13,7 +13,7 @@ overrides:
 
 # Written by `vp migrate`. `group:vitePlus` in renovate.json bumps both together.
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
-  vite-plus: 1.11.1
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.5000
+  vite-plus: 1.12.0
 packages:
   - playground-vite
